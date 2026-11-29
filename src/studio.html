@@ -472,6 +472,15 @@ body.pdfvon .tabbar{display:none}
 .jhead .num{font-family:var(--f-mono);font-size:12px;letter-spacing:.12em;color:var(--accent)}
 .jcard{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:16px;display:grid;gap:12px}
 .jcard h3{margin:0;font-family:var(--f-display);font-weight:400;font-size:17px;display:flex;justify-content:space-between;align-items:center;gap:10px}
+.jcard h3.fold{cursor:pointer;user-select:none;justify-content:flex-start}
+.jcard h3.fold > small{margin-left:auto}
+.jcard h3.fold > .fchev{margin-left:auto}
+.jcard h3.fold > small + .fchev{margin-left:8px}
+.jcard h3 .fchev{margin-left:6px;color:var(--muted);font-size:16px;line-height:1;transition:transform .15s}
+.jcard.folded{gap:0}
+.jcard.folded > :not(h3){display:none!important}
+.jcard.folded h3 .fchev{transform:rotate(-90deg)}
+.jbfoldbar{margin:-4px 0 2px}
 .jcard h3 small{font-family:var(--f-mono);font-size:10px;letter-spacing:.12em;color:var(--muted);font-weight:400}
 .vrow{display:grid;grid-template-columns:1.3fr 1fr 1fr 1.4fr 32px;gap:8px;align-items:end}
 .trow{display:grid;grid-template-columns:1.3fr 1fr 1fr 70px 32px;gap:8px;align-items:end}
@@ -3806,6 +3815,25 @@ $("#jbRows").addEventListener("click", async e=>{ const b = e.target.closest("[d
 function jbOpen(id, view){ const j = jbList.find(x=>x.id===id); if(!j) return; jbCur = jbNorm(clone(j)); jbView = view || "job"; jbRenderList(); jbRender(); if(innerWidth <= 860) setView("preview"); }
 
 /* ---------- stage ---------- */
+/* fold job sections away so a job doesn't need so much scrolling; remembered on this device */
+let jbFolded = (()=>{ try{ return new Set(JSON.parse(localStorage.getItem(LS + ".jbfold") || "[]")); }catch(_){ return new Set(); } })();
+const jbFoldKey = h => { const c = h.cloneNode(true); c.querySelectorAll("small,button,.fchev").forEach(x=>x.remove()); return c.textContent.trim().toLowerCase().replace(/[^a-z]+/g, "-").replace(/^-|-$/g, "").slice(0, 30); };
+function jbFoldSave(){ try{ localStorage.setItem(LS + ".jbfold", JSON.stringify([...jbFolded])); }catch(_){} }
+function jbFoldApply(sc){
+  const cards = [...sc.querySelectorAll(".jcard")].filter(c=>c.firstElementChild && c.firstElementChild.tagName === "H3");
+  cards.forEach(c=>{ const h = c.firstElementChild, k = jbFoldKey(h); if(!k) return; c.dataset.fold = k; h.classList.add("fold"); h.setAttribute("role", "button"); h.setAttribute("tabindex", "0");
+    if(!h.querySelector(".fchev")) h.insertAdjacentHTML("beforeend", '<span class="fchev" aria-hidden="true">⌄</span>');
+    c.classList.toggle("folded", jbFolded.has(k)); h.setAttribute("aria-expanded", String(!jbFolded.has(k))); });
+  const d = sc.querySelector(".jdetail"); if(d && cards.length > 2 && !d.querySelector(".jbfoldbar")){ const head = d.querySelector(".jhead"); const bar = document.createElement("div"); bar.className = "adds jbfoldbar";
+    bar.innerHTML = '<button class="btn small ghost" data-jfold="all">Collapse all</button><button class="btn small ghost" data-jfold="none">Expand all</button>'; (head && head.nextSibling) ? d.insertBefore(bar, head.nextSibling) : d.prepend(bar); }
+}
+function jbFoldToggle(c){ const k = c.dataset.fold; if(!k) return; if(jbFolded.has(k)) jbFolded.delete(k); else jbFolded.add(k); c.classList.toggle("folded", jbFolded.has(k)); c.firstElementChild.setAttribute("aria-expanded", String(!jbFolded.has(k))); jbFoldSave(); }
+document.addEventListener("click", e=>{
+  const sc = $("#jbScroll"); if(!sc || !sc.contains(e.target)) return;
+  const all = e.target.closest("[data-jfold]"); if(all){ const cs = [...sc.querySelectorAll(".jcard[data-fold]")]; cs.forEach(c=>{ if(all.dataset.jfold === "all") jbFolded.add(c.dataset.fold); else jbFolded.delete(c.dataset.fold); }); jbFoldSave(); jbFoldApply(sc); return; }
+  const h = e.target.closest(".jcard > h3.fold"); if(!h || e.target.closest("button,a,input,select,label")) return; jbFoldToggle(h.parentElement);
+});
+document.addEventListener("keydown", e=>{ if(e.key !== "Enter" && e.key !== " ") return; const h = e.target.closest && e.target.closest("#jbScroll .jcard > h3.fold"); if(!h) return; e.preventDefault(); jbFoldToggle(h.parentElement); });
 function jbRender(){
   const tools = $("#jbTools"), sc = $("#jbScroll"); if(!tools || !sc) return;
   const wk = jbIso(jbWeek), end = new Date(jbWeek); end.setDate(end.getDate()+6);
@@ -3813,7 +3841,7 @@ function jbRender(){
     ${jbView==="week" ? `<div class="grp"><button class="icon" data-jw="-1" title="Previous week">‹</button><button class="btn small" data-jw="0">This week</button><button class="icon" data-jw="1" title="Next week">›</button><span class="note">${jbWeek.toLocaleDateString("en-GB",{day:"numeric",month:"short"})} to ${end.toLocaleDateString("en-GB",{day:"numeric",month:"short",year:"numeric"})}</span></div>
       <span class="note" style="margin-left:auto">${jbCur ? `Click a time to book <b>${esc(jbCur.number)}</b> ${esc(jbCur.customer)} <button class="more" style="grid-column:auto" data-jclear="1">Clear</button>` : "Open a job, then click a time to book a visit."}</span>` : ""}`;
   if(jbView === "reports"){ sc.innerHTML = rpHtml(); return; }
-  if(jbView === "job" && jbCur){ const same = sc.dataset.job === jbCur.id && !!sc.querySelector(".jdetail"), y = sc.scrollTop; sc.innerHTML = jbDetailHtml(jbCur); sc.dataset.job = jbCur.id; if(same) sc.scrollTop = y; jxAfterRender(); return; }
+  if(jbView === "job" && jbCur){ const same = sc.dataset.job === jbCur.id && !!sc.querySelector(".jdetail"), y = sc.scrollTop; sc.innerHTML = jbDetailHtml(jbCur); jbFoldApply(sc); sc.dataset.job = jbCur.id; if(same) sc.scrollTop = y; jxAfterRender(); return; }
   sc.dataset.job = "";
   jbView = "week";
   const agenda = sc.clientWidth < 700;
