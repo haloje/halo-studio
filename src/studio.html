@@ -4718,7 +4718,9 @@ const CP_DEF = {
     { id: "priority", name: "Priority", tag: "Larger homes", price: 149, blurb: "For larger homes where downtime simply is not an option.", best: true,
       points: ["Remote help 7 days 8am to 8pm, within 2 hours", "Next working day on site, same day if urgent", "Three health visits and 4 hours on site a year", "Warranty handling, with loan equipment where available", "15% off any extra work"] },
     { id: "concierge", name: "Concierge", tag: "Estates", price: 199, blurb: "For estates and homes that need someone on call around the clock.",
-      points: ["24/7 emergency line, 1 hour response", "Same day on site, 4 hours for emergencies", "Four health visits and 8 hours on site a year", "Warranty handling, with loan equipment where available", "20% off any extra work"] }
+      points: ["24/7 emergency line, 1 hour response", "Same day on site, 4 hours for emergencies", "Four health visits and 8 hours on site a year", "Warranty handling, with loan equipment where available", "20% off any extra work"] },
+    { id: "partner", name: "On-site partner", tag: "Alongside your integrator", price: 59, partner: true, blurb: "For homes looked after remotely by another integrator, with me as the local engineer on the ground.",
+      points: ["Engineer on site the next working day", "One site check and 2 hours on site a year", "Hardware swaps and fault finding on site", "I work alongside your integrator, who keeps programming and remote support", "10% off any extra work"] }
   ],
   offer: { plan: "connect", price: 15.99, until: "2027-01-31",
     subject: "Keeping your Wi-Fi at its best",
@@ -4728,7 +4730,7 @@ const CP_DEF = {
 };
 let cpSet = null;
 async function cpCfg(force){ if(cpSet && !force) return cpSet; let s = {}; try{ if(mode === "db"){ const d = await db.doc("settings/careplans").get(); if(d.exists) s = d.data() || {}; } }catch(_){}
-  cpSet = Object.assign(clone(CP_DEF), s); cpSet.offer = Object.assign(clone(CP_DEF.offer), s.offer || {}); cpSet.all = Object.assign(clone(CP_DEF.all), s.all || {}); return cpSet; }
+  cpSet = Object.assign(clone(CP_DEF), s); CP_DEF.plans.forEach(d=>{ if(!cpSet.plans.some(x=>x.id === d.id)) cpSet.plans.push(clone(d)); }); cpSet.offer = Object.assign(clone(CP_DEF.offer), s.offer || {}); cpSet.all = Object.assign(clone(CP_DEF.all), s.all || {}); return cpSet; }
 async function cpCfgSave(){ if(mode === "db") await db.collection("settings").doc("careplans").set(cpSet); }
 const cpS = () => cpSet || CP_DEF;
 const cpPlan = id => cpS().plans.find(p=>p.id === id) || null;
@@ -4813,7 +4815,7 @@ async function cpPdf(only){
     pdf.setFontSize(13); pdf.setTextColor(20, 18, 16); pdf.text("How it works", M, y); y += 6; pdf.setFontSize(10); pdf.setTextColor(60, 56, 52);
     ["I connect your network to my monitoring so I get an alert if anything goes offline.", "Updates are tested before they reach your home and installed at a quiet time.", "If something needs a visit, I book it in at my standard rate.", `Plans run for 12 months. Pay annually and save ${num(s.annualDisc)}%.`, "To join, just reply to my email or call me on 07797 789894."].forEach(t=>{ const tl = pdf.splitTextToSize(t, R - M - 6); pdf.setFillColor(20, 18, 16); pdf.circle(M + 1.2, y - 1.1, 0.55, "F"); pdf.text(tl, M + 5, y); y += tl.length * 4.8 + 1.2; });
   } else {
-    const cn = cpPlan("connect"), rest = s.plans.filter(p=>p.id !== "connect"), gw = (R - M - 6) / 2;
+    const cn = cpPlan("connect"), rest = s.plans.filter(p=>p.id !== "connect" && !p.partner), gw = (R - M - 6) / 2;
     if(cn){ card(cn, M, y, R - M, 48, false, 2); y += 52; }
     rest.forEach((p, i)=>{ const x = M + (i % 2) * (gw + 6); card(p, x, y, gw, 72, p.id === "concierge", 1); if(i % 2 === 1) y += 76; });
     if(rest.length % 2) y += 76;
