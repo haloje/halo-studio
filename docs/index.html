@@ -587,6 +587,17 @@ body.pdfvon .tabbar{display:none}
 .deplist label b{font-weight:500;font-variant-numeric:tabular-nums}
 .deplog{font-size:12px;color:var(--muted)}
 /* accept button on the quote */
+.cphrs{margin:10px 0 4px;font-size:13.5px}.cphrs.low b{color:var(--danger)}
+.cpbar{height:6px;border-radius:4px;background:var(--line);margin-top:6px;overflow:hidden}.cpbar i{display:block;height:100%;background:var(--gold)}.cphrs.low .cpbar i{background:var(--danger)}
+.enqbox{margin:10px 10px 6px;padding:12px 14px;border:1px solid var(--gold);border-radius:12px;background:color-mix(in srgb,var(--gold) 10%,var(--panel))}
+.enqhd{display:flex;align-items:center;gap:10px;margin-bottom:6px}.enqhd span{color:var(--muted);font-size:12.5px;flex:1}
+.enq{padding:10px 0;border-top:1px solid var(--line)}.enq.done{opacity:.6}.enqt{display:flex;flex-direction:column;gap:1px}.enqt span{font-size:13px}.enqt small{color:var(--muted);font-size:12px}
+.enq a.btn{color:var(--ink);text-decoration:none}.enq p{margin:6px 0;font-size:13.5px;white-space:pre-wrap}.enq .adds{margin-top:4px}
+.prtable .spr{width:84px}.prtable td.spr input{text-align:right}.prtable td.spr.best input{border-color:var(--gold);font-weight:600;background:color-mix(in srgb,var(--gold) 14%,var(--field))}
+.navver{display:flex;flex-direction:column;gap:6px;margin:6px 4px 2px;padding:10px 10px 4px;border-top:1px solid var(--line);font-size:11.5px;line-height:1.35;color:var(--muted)}
+.navver:empty{display:none}
+.navver button{margin-left:6px;padding:3px 10px;border-radius:20px;border:1px solid var(--line);background:none;color:var(--ink);font:500 11.5px/1.3 var(--f-body);cursor:pointer}
+.navver.ready span:last-child{color:var(--ink)}.navver.ready button{background:var(--gold);border-color:transparent;color:#1a140c}
 .sheet .cpg{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin-top:16px}
 .sheet .cpc{border:1px solid var(--d-line);border-radius:10px;padding:14px 18px 12px}
 .sheet .cpc .mono{color:var(--d-brown);display:flex;justify-content:space-between;align-items:center}
@@ -1198,7 +1209,7 @@ b.tbc,.hvdcount b.tbc{color:#b0443a}
 <div class="app" id="app" data-tab="proposals">
   <header class="bar">
     <div class="brand"><img class="bmark" src="icons/emblem-96.png" alt="" onerror="this.remove()"><b>halo<span>.je</span></b><small>Studio</small></div>
-    <div class="navwrap" id="navWrap"><button class="navbtn" id="navBtn" aria-haspopup="true" aria-expanded="false" aria-controls="navMenu"><span class="burger" aria-hidden="true"><i></i><i></i><i></i></span><span id="navLabel">Proposals</span><span class="chev" aria-hidden="true">▼</span></button><div class="tabs" id="navMenu" role="tablist" aria-label="Section"><button id="tabP" role="tab" aria-selected="true">Proposals</button><button id="tabD" role="tab" aria-selected="false">Drawings</button><button id="tabX" role="tab" aria-selected="false">Cables</button><button id="tabH" role="tab" aria-selected="false">Heating</button><button id="tabJ" role="tab" aria-selected="false">Jobs</button><button id="tabI" role="tab" aria-selected="false">Invoices</button><button id="tabCal" role="tab" aria-selected="false">Calendar</button><button id="tabB" role="tab" aria-selected="false">Plan</button><button id="tabC" role="tab" aria-selected="false">Customers</button><button id="tabR" role="tab" aria-selected="false">Prices</button><button id="tabT" role="tab" aria-selected="false">To-do</button><button id="tabL" role="tab" aria-selected="false">Leads</button><button id="tabS" role="tab" aria-selected="false">Stock</button><button id="tabM" role="tab" aria-selected="false">Promotions</button><button id="tabK" role="tab" aria-selected="false">Knowledge</button></div></div>
+    <div class="navwrap" id="navWrap"><button class="navbtn" id="navBtn" aria-haspopup="true" aria-expanded="false" aria-controls="navMenu"><span class="burger" aria-hidden="true"><i></i><i></i><i></i></span><span id="navLabel">Proposals</span><span class="chev" aria-hidden="true">▼</span></button><div class="tabs" id="navMenu" role="tablist" aria-label="Section"><button id="tabP" role="tab" aria-selected="true">Proposals</button><button id="tabD" role="tab" aria-selected="false">Drawings</button><button id="tabX" role="tab" aria-selected="false">Cables</button><button id="tabH" role="tab" aria-selected="false">Heating</button><button id="tabJ" role="tab" aria-selected="false">Jobs</button><button id="tabI" role="tab" aria-selected="false">Invoices</button><button id="tabCal" role="tab" aria-selected="false">Calendar</button><button id="tabB" role="tab" aria-selected="false">Plan</button><button id="tabC" role="tab" aria-selected="false">Customers</button><button id="tabR" role="tab" aria-selected="false">Prices</button><button id="tabT" role="tab" aria-selected="false">To-do</button><button id="tabL" role="tab" aria-selected="false">Leads</button><button id="tabS" role="tab" aria-selected="false">Stock</button><button id="tabM" role="tab" aria-selected="false">Promotions</button><button id="tabK" role="tab" aria-selected="false">Knowledge</button><div class="navver" id="navVer"></div></div></div>
     <button class="calcbtn" id="calcBtn" aria-label="Calculator" title="Calculator (press C on the keyboard)" aria-expanded="false" aria-controls="calc"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><rect x="4.5" y="2.5" width="15" height="19" rx="2.5"/><rect x="7.5" y="5.5" width="9" height="4" rx="1"/><path d="M8 13h.01M12 13h.01M16 13h.01M8 17h.01M12 17h.01M16 17h.01"/></svg></button>
     <div class="actions rmode" style="margin-left:auto">
       <span class="prsync" id="prStatus"></span>
@@ -1636,7 +1647,7 @@ async function poSend(btn){
   const m = await olGet(); if(!m){ toast("Emails only send when Studio is open in claude.ai."); return; }
   btn.disabled = true; btn.textContent = "Sending…";
   try{
-    await m.callTool(OL_SRV, "outlook_send_mail", { to: [to], subject, body: text.split(/\n\s*\n/).map(x=>`<p>${esc(x).replace(/\n/g,"<br>")}</p>`).join(""), bodyType: "html" }, { cache: false });
+    await m.callTool(OL_SRV, "outlook_send_mail", { to: [to], subject, body: sigBody(text.split(/\n\s*\n/).map(x=>`<p>${esc(x).replace(/\n/g,"<br>")}</p>`).join("")), bodyType: "html" }, { cache: false });
     poSuppliers[sup] = to; poSaveSuppliers();
     current.poLog = (current.poLog || []).concat([{ supplier: sup, to, at: jbToday() }]); poOpen = null; scheduleSave(); buildEditor(); toast(`Order emailed to ${sup}.`);
   }catch(e){ btn.disabled = false; btn.textContent = "Send from info@halo.je"; const unsure = e && (e.code === "server_unavailable" || e.code === "upstream_error"); toast(unsure ? "Outlook didn't confirm. Check Sent Items before sending again." : olErrText(e)); }
@@ -2095,6 +2106,7 @@ function sysBlock(s,i){
       <select class="in" id="s${i}i${j}t" data-k="systems.${i}.items.${j}.tag" aria-label="Tag">${["","Allowance","Provisional","To be clarified"].concat(it.tag && !["Allowance","Provisional","To be clarified"].includes(it.tag) ? [it.tag] : []).map(o=>`<option value="${o}" ${it.tag===o?"selected":""}>${o||"Fixed price"}</option>`).join("")}</select></span>
       <button class="more" data-act="more" data-i="${i}" data-j="${j}">${openDetails.has(i+"-"+j)?"Hide":(it.desc||it.img?"Edit":"Add")} photo, description &amp; page break${it.desc||it.img?" ✓":""}${it.pb?" · new page":""}${lineDisc(it)!==null?` · ${lineDisc(it)}% off`:it.noDisc?" · no discount":""}</button>
       ${openDetails.has(i+"-"+j)?`<div class="details">
+        ${(lib => lib ? prSupHint(lib) : "")((it.libId && products.find(x=>x.id === it.libId)) || (it.model && products.find(x=>x.model && String(x.model).toLowerCase() === String(it.model).toLowerCase())))}
         <textarea id="s${i}i${j}d" data-k="systems.${i}.items.${j}.desc" placeholder="What it is and why it's worth having, in a sentence or two" aria-label="Product description">${esc(it.desc)}</textarea>
         <label class="f"><span>Where it goes (shown under the item)</span><input type="text" data-k="systems.${i}.items.${j}.where" value="${esc(it.where||"")}" placeholder="e.g. Bookshop, Library, Members Room × 2"></label>
         <label class="check"><input type="checkbox" id="s${i}i${j}pb" data-k="systems.${i}.items.${j}.pb" ${it.pb?"checked":""}> Start a new page from this line</label>
@@ -2126,6 +2138,7 @@ $("#editor").addEventListener("input", e=>{
   if(k==="invMode"||k==="qStatus") buildEditor();
   if(/\.dep$|^depPct$|^stageLabel$/.test(k)){ const dt = $("#depTotal"); if(dt) dt.textContent = money(depTotal(current), {showPence:true}); const dh = $("#depHint"); if(dh) dh.textContent = depHint(current); }
   if(k==="acceptButton"||k==="docType"||/^gallery\.\d+\.size$/.test(k)) buildEditor();
+  if(k==="qStatus" && v==="Sent") current.sentOn = jbToday();
   if(k==="qStatus" && v==="Accepted" && !current.acceptedOn){ current.acceptedOn = jbToday(); const el = $("#f_acceptedOn"); if(el) el.value = current.acceptedOn; }
   const cm = k.match(/^contractors\.(\d+)\.(\w+)$/);
   if(cm){ const c = current.contractors[+cm[1]], el = $("#ct"+cm[1]); if(el && c) el.textContent = money(num(c.qty)*num(c.rate), current); if(cm[2]==="unit") buildEditor(); }
@@ -2705,7 +2718,7 @@ $("#btnSend").addEventListener("click", async ()=>{
   const fname = fileBase() + ".pdf", file = new File([blob], fname, { type: "application/pdf" });
   const c = current.clientId && clientById(current.clientId), first = String(current.client || (c && (c.contact || c.name)) || current.preparedFor || "").trim().split(/\s+/)[0] || "there";
   const text = `Hi ${first},\n\nPlease find attached ${String(current.docType || "quotation").toLowerCase()} ${[current.ref, current.rev].filter(Boolean).join(" ")}${current.titleA ? " for " + current.titleA : ""}. Any questions, just reply.\n\nThanks,\nIan Lamont\nhalo.je`;
-  const markSent = ()=>{ if(current && (!current.qStatus || current.qStatus === "Draft")){ current.qStatus = "Sent"; buildEditor(); fillPickerLabel(); scheduleSave(); } };
+  const markSent = ()=>{ if(current && (!current.qStatus || current.qStatus === "Draft")){ current.qStatus = "Sent"; current.sentOn = jbToday(); buildEditor(); fillPickerLabel(); scheduleSave(); } };
   if(window.STUDIO_NATIVE){ sendMailPanel({ blob, file, fname, text, to: (c && c.email) || String(current.clientEmail || "").split(/[;,\s]+/)[0] || (()=>{ const n = cuNorm(current.client || current.preparedFor || ""); const k = n && clients.find(x=>cuNorm(x.name) === n && mpEmailOf(x)); return k ? mpEmailOf(k) : ""; })(), markSent }); return; }
   let shared = false;
   try{ if(navigator.canShare && navigator.canShare({ files: [file] })){ await navigator.share({ files: [file], title: fname, text }); shared = true; } }
@@ -2750,7 +2763,7 @@ function sendMailPanel({ blob, file, fname, text, to, markSent }){
     try{
       const b64 = await new Promise((res, rej)=>{ const fr = new FileReader(); fr.onload = ()=>res(String(fr.result).split(",")[1]); fr.onerror = rej; fr.readAsDataURL(blob); });
       const body = m.querySelector("#smBody").value.trim().split(/\n\s*\n/).map(x=>`<p>${esc(x).replace(/\n/g, "<br>")}</p>`).join("");
-      await mcp.callTool(OL_SRV, "outlook_send_mail", { to: tos, cc: ccs, subject: m.querySelector("#smSubj").value.trim(), body, bodyType: "html", attachments: [{ name: fname, contentType: "application/pdf", contentBytes: b64 }] }, { cache: false });
+      await mcp.callTool(OL_SRV, "outlook_send_mail", { to: tos, cc: ccs, subject: m.querySelector("#smSubj").value.trim(), body: sigBody(body), bodyType: "html", attachments: [{ name: fname, contentType: "application/pdf", contentBytes: b64 }] }, { cache: false });
       current.sendLog = (current.sendLog || []).concat([{ at: new Date().toISOString().slice(0, 16).replace("T", " "), to: tos.join(", ") }]).slice(-20);
       if(!current.clientEmail) current.clientEmail = tos[0];
       markSent(); scheduleSave(); close(); toast(`Sent to ${tos.join(", ")}.`);
@@ -3600,7 +3613,7 @@ $("#skScroll").addEventListener("click", async e=>{
     if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(to)){ toast("Add the supplier's email address."); return; }
     const m = await olGet(); if(!m){ toast("Email only sends from the Studio app with Outlook connected."); return; }
     b.disabled = true; b.textContent = "Sending…";
-    try{ await m.callTool(OL_SRV, "outlook_send_mail", { to: [to], subject, body: text.split(/\n\s*\n/).map(x=>`<p>${esc(x).replace(/\n/g,"<br>")}</p>`).join(""), bodyType: "html" }, { cache: false });
+    try{ await m.callTool(OL_SRV, "outlook_send_mail", { to: [to], subject, body: sigBody(text.split(/\n\s*\n/).map(x=>`<p>${esc(x).replace(/\n/g,"<br>")}</p>`).join("")), bodyType: "html" }, { cache: false });
       poSuppliers[sup] = to; poSaveSuppliers(); skOpenSup = null; await skMarkOrdered(sup, "Ordered by email"); }
     catch(err){ b.disabled = false; b.textContent = "Send from info@halo.je and mark ordered"; toast(olErrText(err)); }
     return; }
@@ -3955,6 +3968,7 @@ function jbDetailHtml(j){
       <div class="adds"><button class="btn small" data-ja="addVisit">Add visit</button><button class="btn small ghost" data-ja="toWeek">Show on schedule</button></div>
     </div>
     ${typeof tdCardHtml === "function" ? tdCardHtml({ jobId: j.id }) : ""}
+    ${jbSurveyHtml(j)}
     <div class="jcard"><h3>Time <small>${hrs.toFixed(2)} hrs · ${money(hrs*jxRate(j), {showPence:false})} at £${jxRate(j)}</small></h3>
       <div class="clock">${j.clock ? `<span class="run">On the clock since ${esc(j.clock.slice(11,16))}</span><button class="btn small primary" data-ja="clockOff">Clock off</button>` : `<button class="btn small" data-ja="clockOn">Clock on</button>`}</div>
       ${j.clock ? `<label class="f tnote"><span>Work done this visit</span><textarea rows="3" id="jbClockNote" data-jclock="1" placeholder="What you did today. Saved with the time when you clock off.">${esc(j.clockNote || "")}</textarea></label>` : ""}
@@ -4021,9 +4035,19 @@ $("#jbScroll").addEventListener("click", async e=>{
     return; }
   else if(act === "rmNote"){ const i = +id, n = jbCur.notes[i]; if(!n) return; const jid = jbCur.id; jbCur.notes.splice(i, 1); jbSchedule(); jbRender();
     undoToast("Note deleted.", ()=>{ const j = olFind(jid); if(!j) return; j.notes.splice(Math.min(i, j.notes.length), 0, n); if(jbCur && jbCur.id === jid){ jbSchedule(); jbRender(); } }); return; }
-  else if(act === "complete"){ jbCur.status = "Completed"; jxMaybeRecur(jbCur); }
+  else if(act === "complete"){ jbCur.status = "Completed"; jxMaybeRecur(jbCur); autoPlanTask(jbCur); }
   else if(act === "openCust"){ if(jbDirty) await jbSave(); cuFromJob(jbCur); return; }
   else if(act === "openProp"){ if(jbDirty) await jbSave(); setTab("proposals"); open(jbCur.proposalId); return; }
+  else if(act === "surveyToProp"){
+    const lines = jbSurveyLines(jbCur); if(!lines.length){ toast("Fill in the survey first."); return; }
+    if(jbDirty) await jbSave();
+    const block = `Site survey ${jbNice(jbCur.survey.date || jbToday())}:\n` + lines.join("\n");
+    const pid = jbCur.proposalId, j = jbCur; setTab("proposals");
+    if(pid && list.find(p=>p.id === pid)){ open(pid); } else { createNew(); Object.assign(current, { titleA: j.site || j.customer || "Project name", preparedFor: j.customer, client: j.contact, site: String(j.address || "").replace(/\n/g, ", "), signedFor: j.customer, lede: String(j.description || "").split("\n")[0] || current.lede }); const c = clients.find(x=>x.name===j.customer); if(c) current.clientId = c.id; j.proposalId = current.id; jbCur = j; jbSchedule(); }
+    current.assumptions = [String(current.assumptions || "").trim(), block].filter(Boolean).join("\n\n");
+    if(!current.pricedTo) current.pricedTo = `My site survey on ${jbNice(j.survey.date || jbToday())}`;
+    buildEditor(); renderPreview(); scheduleSave(); toast("Survey added to the proposal's small print. Check the assumptions."); return;
+  }
   else if(act === "newProp"){
     if(jbDirty) await jbSave(); setTab("proposals"); createNew();
     Object.assign(current, { titleA: jbCur.site || jbCur.customer || "Project name", preparedFor: jbCur.customer, client: jbCur.contact, site: jbCur.address.replace(/\n/g, ", "), signedFor: jbCur.customer, lede: jbCur.description.split("\n")[0] || current.lede });
@@ -4046,13 +4070,26 @@ $("#jbScroll").addEventListener("click", async e=>{
   else return;
   jbSchedule(); jbRender(); jbRenderList();
 });
+/* ---- site survey on a job ---- */
+const JB_SURVEY = [["rack", "Rack or cabinet", "Where it is and how many U are free"], ["router", "Router and internet", "Make, model, ISP and speed"], ["power", "Power", "Sockets at the rack, UPS, anything on a timer"],
+  ["kit", "Existing kit", "Switches, access points, NVR, AV that stays"], ["routes", "Cable routes", "Data points, ducts, loft and floor access"], ["wifi", "Problem areas", "Where coverage or the system lets them down"],
+  ["mount", "Positions", "Cameras, access points, screens and heights agreed"], ["access", "Access and timing", "Parking, keys, alarm, pets, best days"]];
+function jbSurveyLines(j){ const s = (j && j.survey) || {}; return JB_SURVEY.filter(([k])=>String(s[k] || "").trim()).map(([k, l])=>`${l}: ${String(s[k]).trim().replace(/\n+/g, "; ")}`).concat(String(s.notes || "").trim() ? [`Notes: ${String(s.notes).trim().replace(/\n+/g, "; ")}`] : []); }
+function jbSurveyHtml(j){ const s = j.survey || {}, n = jbSurveyLines(j).length;
+  return `<div class="jcard"><h3>Site survey <small>${n ? `${n} OF ${JB_SURVEY.length + 1} FILLED` : "NOT STARTED"}</small></h3>
+    <div class="row"><label class="f"><span>Surveyed on</span><input type="date" data-jsv="date" value="${esc(s.date || "")}"></label></div>
+    ${JB_SURVEY.map(([k, l, ph])=>`<label class="f"><span>${l}</span><textarea data-jsv="${k}" rows="2" placeholder="${esc(ph)}">${esc(s[k] || "")}</textarea></label>`).join("")}
+    <label class="f"><span>Anything else</span><textarea data-jsv="notes" rows="2">${esc(s.notes || "")}</textarea></label>
+    <p class="note">Add photos under Photos &amp; files. The survey goes into the proposal's small print as assumptions.</p>
+    <div class="adds"><button class="btn small" data-ja="surveyToProp">${j.proposalId ? "Add to the proposal" : "Start a proposal from the survey"}</button></div></div>`; }
 $("#jbScroll").addEventListener("input", e=>{
   if(!jbCur) return;
+  const sv = e.target.dataset && e.target.dataset.jsv; if(sv){ jbCur.survey = Object.assign({}, jbCur.survey || {}, { [sv]: e.target.value }); jbSchedule(); return; }
   const k = e.target.dataset.jk;
   if(k){ jbCur[k] = e.target.value;
     if(["phone","email","address","site"].includes(k)){ const cb = $("#jbBar"); if(cb) cb.innerHTML = contactBarHtml(jbCur.phone, jbCur.email, jbCur.address || jbCur.site); }
     if(k === "customer"){ const c = clients.find(x=>x.name===e.target.value); if(c){ jbCur.clientId = c.id; if(!jbCur.email) jbCur.email = c.email || ""; if(!jbCur.contact) jbCur.contact = c.contact || ""; if(!jbCur.address && (c.sites||[]).length) jbCur.address = c.sites[0]; ["email","contact","address"].forEach(f=>{ const el = $("#jf_"+f); if(el) el.value = jbCur[f]; }); } }
-    if(k === "status" && e.target.value === "Completed") jxMaybeRecur(jbCur);
+    if(k === "status" && e.target.value === "Completed"){ jxMaybeRecur(jbCur); autoPlanTask(jbCur); }
     if(k === "status" || k === "proposalId"){ jbRender(); }
     jbSchedule(); jbRenderList(); return; }
   const vid = e.target.dataset.jvId; if(vid){ const v = jbCur.visits.find(x=>x.id===vid); if(v){ v[e.target.dataset.jvK] = e.target.value; jbSchedule(); jbRenderList(); } return; }
@@ -4270,7 +4307,7 @@ async function emSend(btn, vid){
   btn.disabled = true; btn.textContent = "Sending…";
   const html = text.split(/\n\s*\n/).map(p=>`<p>${esc(p).replace(/\n/g, "<br>")}</p>`).join("");
   try{
-    await m.callTool(OL_SRV, "outlook_send_mail", { to: [to], subject, body: html, bodyType: "html" }, { cache: false });
+    await m.callTool(OL_SRV, "outlook_send_mail", { to: [to], subject, body: sigBody(html), bodyType: "html" }, { cache: false });
     const n = new Date(); v.emailedAt = `${n.getDate()} ${n.toLocaleDateString("en-GB", { month: "short" })} ${dwPad(n.getHours())}:${dwPad(n.getMinutes())}`; v.emailedTo = to; v.emailKey = emKey(v);
     if(!j.email) j.email = to;
     emOpen = null; jbSchedule(); jbRender(); toast(`Booking email sent to ${to}.`);
@@ -4550,6 +4587,8 @@ function invNoteDefault(inv){
   const first = fao ? fao[1] : (/^the\b|\b(ltd|limited|llp|plc|hotel|group|trust|club|nurseries|services|leisure|company|co\.?)\b|&/i.test(nm) || !nm ? "" : nm.split(/\s+/)[0]);
   return `${first ? `Hi ${first},` : "Hello,"}\n\nPlease find attached invoice ${inv.number}${inv.ref ? ` (${inv.ref})` : ""} for ${money(invOwed(inv) || inv.total, { showPence: true })}, due by ${jbNice(inv.due)}.\n\nPayment is by bank transfer to ${s.payee}, sort code ${s.sort}, account number ${s.acct}, using ${inv.number} as the reference.\n\nIf you have any questions, just let me know.\n\nThank you,\nIan`;
 }
+/* Every email Studio sends ends with the Director signature, once. */
+function sigBody(html){ html = String(html || ""); return /DIRECTOR &middot;|DIRECTOR ·/.test(html) ? html : `<div style="font-family:Helvetica,Arial,sans-serif;font-size:14px;line-height:20px;color:#141414">${html}</div><br>${INV_SIG}`; }
 const INV_SIG = `<table cellpadding="0" cellspacing="0" border="0" bgcolor="#1c1c1c" style="border-collapse:collapse;background:#1c1c1c;font-family:Helvetica,Arial,sans-serif"> <tr><td style="padding:16px 16px 12px 16px" valign="top"> <table cellpadding="0" cellspacing="0" border="0" style="border-collapse:collapse"><tr> <td valign="top" style="padding:0 20px 0 0"><a href="https://halo.je" style="text-decoration:none"><img src="https://haloje.github.io/halo-studio/icons/email-tile.png" width="104" height="104" alt="halo.je" style="display:block;border:1px solid #333333;border-radius:8px;width:104px;height:104px"></a></td> <td valign="top"> <div style="font-size:22px;line-height:26px;color:#ffffff;font-weight:normal">Ian Lamont</div> <div style="padding-top:8px;font-family:'SF Mono',Menlo,Consolas,'Courier New',monospace;font-size:10px;line-height:14px;letter-spacing:2.5px;color:#a86d2e">DIRECTOR &middot; JERSEY &amp; THE CHANNEL ISLANDS</div> <div style="margin:10px 0 12px 0;width:36px;height:2px;line-height:2px;font-size:2px;background:#7a4f22">&nbsp;</div> <div style="font-size:14px;line-height:20px;color:#d9d6cf"><a href="tel:+447797789894" style="color:#d9d6cf;text-decoration:none">07797 789894</a><span style="color:#5a5a5a">&nbsp;&middot;&nbsp;</span><a href="mailto:info@halo.je" style="color:#d9d6cf;text-decoration:none">info@halo.je</a><span style="color:#5a5a5a">&nbsp;&middot;&nbsp;</span><a href="https://halo.je" style="color:#ffffff;text-decoration:none;font-weight:bold">halo.je</a></div> <div style="font-size:14px;line-height:20px;color:#8a8780">Smart homes, <span style="color:#a86d2e">beautifully simple.</span></div> </td></tr></table> </td></tr> <tr><td style="padding:0 16px"><div style="height:1px;line-height:1px;font-size:1px;background:#e9e4d8">&nbsp;</div></td></tr> <tr><td style="padding:10px 16px 14px 16px"> <table cellpadding="0" cellspacing="0" border="0" width="100%" style="border-collapse:collapse"><tr> <td style="font-family:'SF Mono',Menlo,Consolas,'Courier New',monospace;font-size:9px;line-height:12px;letter-spacing:2.5px;color:#8a8780">CRESTRON &middot; SAVANT &middot; LUTRON &middot; UBIQUITI</td> <td align="right" style="font-family:'SF Mono',Menlo,Consolas,'Courier New',monospace;font-size:9px;line-height:12px;letter-spacing:2.5px;color:#a86d2e;padding-left:24px"><a href="https://www.instagram.com/halo.je25/" style="color:#a86d2e;text-decoration:none">INSTAGRAM</a> &middot; <a href="https://www.linkedin.com/company/107467257/" style="color:#a86d2e;text-decoration:none">LINKEDIN</a></td> </tr></table> </td></tr> </table>`;
 const noteHtml = t => String(t || "").trim().split(/\n\s*\n/).map(p=>`<p style="margin:0 0 12px 0">${esc(p).replace(/\n/g, "<br>")}</p>`).join("");
 async function invEmail(inv, sendNow){
@@ -4615,11 +4654,13 @@ function invRefresh(){ const el = $("#invCard"); if(el) el.outerHTML = invCardHt
 let invFilter = "open", invMonth = "";
 function invCardHtml(){
   const open = invList.filter(x=>invOwed(x) > 0), owed = open.reduce((a,x)=>a + invOwed(x), 0), over = open.filter(x=>x.due && x.due < jbToday());
-  const rows = invFilter === "open" ? open : invList.filter(x=>x.status !== "void").slice(0, 40);
+  const live = invList.filter(x=>x.status !== "void"), by = st => live.filter(x=>invState(x) === st);
+  const views = { open: live.filter(x=>invOwed(x) > 0 || invState(x) === "Not sent"), draft: by("Not sent"), sent: by("Sent"), overdue: by("Overdue"), paid: by("Paid"), all: live };
+  const rows = (views[invFilter] || views.open).slice(0, invFilter === "all" || invFilter === "paid" ? 60 : 500);
   const months = [...new Set(invList.map(x=>String(x.date || "").slice(0, 7)).filter(Boolean))].sort().reverse(); if(!invMonth) invMonth = months[0] || jbToday().slice(0, 7);
   return `<div class="jcard" id="invCard"><h3>Invoices <small>${money(owed, { showPence: false })} OWED${over.length ? ` · ${over.length} OVERDUE` : ""}</small></h3>
-    <div class="adds"><div class="pal"><button class="sel" data-ivf="open" aria-pressed="${invFilter === "open"}">Unpaid</button><button class="sel" data-ivf="all" aria-pressed="${invFilter === "all"}">All</button></div></div>
-    ${rows.length ? `<table><tr><th>Invoice</th><th>Client</th><th>Due</th><th>Status</th><th class="r">Total</th><th class="r">Owed</th></tr>${rows.map(x=>`<tr class="click" style="cursor:pointer" title="Open to view, edit or send" data-ivopen="${esc(x.id)}"><td>${esc(x.number)}</td><td>${esc(x.client && x.client.name || "")}</td><td>${esc(x.due ? jbNice(x.due) : "")}</td><td><span class="spill" style="--js:${({ Paid: "#4c7a5a", Overdue: "#b0443a", Sent: "#c9853a", "Not sent": "#7a746c", Void: "#7a746c" })[invState(x)]}">${esc(invState(x))}</span></td><td class="r">${money(x.total, { showPence: true })}</td><td class="r"><b>${invOwed(x) ? money(invOwed(x), { showPence: true }) : "–"}</b></td></tr>`).join("")}</table>` : `<p class="note">${invFilter === "open" ? "Nothing owed. Every invoice is paid." : "No invoices yet."}</p>`}
+    <div class="adds"><div class="pal">${[["open", "Unpaid"], ["draft", "Not sent"], ["sent", "Sent"], ["overdue", "Overdue"], ["paid", "Paid"], ["all", "All"]].map(([k, l])=>`<button class="sel" data-ivf="${k}" aria-pressed="${invFilter === k}">${l}${k !== "all" && views[k].length ? ` ${views[k].length}` : ""}</button>`).join("")}</div></div>
+    ${rows.length ? `<table><tr><th>Invoice</th><th>Client</th><th>Due</th><th>Status</th><th class="r">Total</th><th class="r">Owed</th></tr>${rows.map(x=>`<tr class="click" style="cursor:pointer" title="Open to view, edit or send" data-ivopen="${esc(x.id)}"><td>${esc(x.number)}</td><td>${esc(x.client && x.client.name || "")}</td><td>${esc(x.due ? jbNice(x.due) : "")}</td><td><span class="spill" style="--js:${({ Paid: "#4c7a5a", Overdue: "#b0443a", Sent: "#c9853a", "Not sent": "#7a746c", Void: "#7a746c" })[invState(x)]}">${esc(invState(x))}</span></td><td class="r">${money(x.total, { showPence: true })}</td><td class="r"><b>${invOwed(x) ? money(invOwed(x), { showPence: true }) : "–"}</b></td></tr>`).join("")}</table>` : `<p class="note">${invFilter === "open" ? "Nothing owed. Every invoice is paid." : invFilter === "all" ? "No invoices yet." : "None at the moment."}</p>`}
     <div class="plsub">For your accountant <small>QuickBooks</small></div>
     <div class="adds"><select class="in" id="invMonth" style="width:auto">${(months.length ? months : [invMonth]).map(m=>`<option value="${m}" ${m === invMonth ? "selected" : ""}>${new Date(m + "-01T12:00:00").toLocaleDateString("en-GB", { month: "long", year: "numeric" })}</option>`).join("")}</select><button class="btn small" data-ivqb="inv">Invoices CSV for QuickBooks</button><button class="btn small" data-ivqb="pay">Payments CSV</button><button class="btn small ghost" data-ivqb="pdfs">All PDFs for the month</button></div>
     <details class="plsub" style="margin-top:10px"><summary>Invoice details and bank account</summary>${invSet ? invSetHtml() : `<p class="note">Loading…</p>`}</details>
@@ -4808,7 +4849,7 @@ function cpCardHtml(){
   const uni = clients.filter(c=>c.unifi), sent = uni.filter(c=>c.offerSent);
   const s = cpS();
   return `<div class="jcard" id="cpCard"><h3>Care plans <small>${ms.length} ON A PLAN · ${money(mrr, { showPence: true })} A MONTH</small></h3>
-    ${ms.length ? `<table><tr><th>Client</th><th>Plan</th><th>Billing</th><th>Since</th><th>Last invoiced</th><th class="r">A month</th></tr>${ms.map(c=>`<tr class="click" style="cursor:pointer" data-cpopen="${esc(c.id)}" title="Open the customer"><td>${esc(c.name)}</td><td>${esc(cpPlan(c.planId).name)}</td><td>${c.planBilling === "annual" ? "Annually" : "Monthly"}</td><td>${esc(c.planStart ? jbNice(c.planStart) : "")}</td><td>${esc(c.planLast ? cpMon(c.planLast) : "Not yet")}</td><td class="r">${money(cpMonthly(c), { showPence: true })}</td></tr>`).join("")}</table>`
+    ${ms.length ? `<table><tr><th>Client</th><th>Plan</th><th>Billing</th><th>Since</th><th>Last invoiced</th><th>Hours left</th><th class="r">A month</th></tr>${ms.map(c=>`<tr class="click" style="cursor:pointer" data-cpopen="${esc(c.id)}" title="Open the customer"><td>${esc(c.name)}</td><td>${esc(cpPlan(c.planId).name)}</td><td>${c.planBilling === "annual" ? "Annually" : "Monthly"}</td><td>${esc(c.planStart ? jbNice(c.planStart) : "")}</td><td>${esc(c.planLast ? cpMon(c.planLast) : "Not yet")}</td><td>${(u => u ? `<span style="${u.low ? "color:var(--danger);font-weight:600" : ""}">${cpH(u.left)} of ${u.inc}</span>` : "")(cpUsage(c))}</td><td class="r">${money(cpMonthly(c), { showPence: true })}</td></tr>`).join("")}</table>`
       : `<p class="note">No one is on a plan yet. When a client says yes, open them in Customers and choose their plan. Their invoices are then raised here each month.</p>`}
     <div class="adds">
       <button class="btn small" data-cpa="offer">Send a plan offer</button>
@@ -4968,12 +5009,22 @@ document.addEventListener("change", async e=>{
 });
 
 /* the plan on a customer's record */
+/* Plan hours: the on site hours in a plan, and the time logged on the customer's jobs since the plan year began */
+function cpHours(p){ return p ? (num(p.hours) || ({ care: 2, priority: 4, concierge: 8, partner: 12 })[p.id] || 0) : 0; }
+function cpYearStart(c){ const st = c && c.planStart; if(!st) return ""; const t = jbToday(); const y = +t.slice(0, 4); let d = y + st.slice(4, 10); if(d > t) d = (y - 1) + st.slice(4, 10); return d < st ? st : d; }
+function cpUsage(c){ const p = cpPlan(c && c.planId), inc = cpHours(p); if(!p || !inc || !c.planStart) return null; const from = cpYearStart(c);
+  const used = Math.round(cuJobsFor(c).reduce((a, j)=>a + (j.time || []).filter(t=>t.date && t.date >= from).reduce((b, t)=>b + num(t.hours), 0), 0) * 100) / 100;
+  const left = Math.round((inc - used) * 100) / 100; return { inc, used, left, from, low: left <= inc * 0.2 }; }
+const cpH = n => String(Math.round(n * 100) / 100);
+function cpUsageHtml(c){ const u = cpUsage(c); if(!u) return ""; const pc = Math.max(0, Math.min(100, u.used / u.inc * 100));
+  return `<div class="cphrs${u.low ? " low" : ""}"><div><b>${cpH(u.used)} of ${u.inc} hours used</b> this plan year, since ${esc(jbNice(u.from))}. ${u.left > 0 ? `${cpH(u.left)} hours left.` : u.left === 0 ? "All hours used." : `${cpH(-u.left)} hours over, so charge the extra time.`}</div><div class="cpbar"><i style="width:${pc}%"></i></div></div>`; }
 function cuPlanCard(c){
   const s = cpS(), p = cpPlan(c.planId);
   return `<div class="jcard" id="cuPlan"><h3>Care plan <small>${p ? esc(p.name.toUpperCase()) + " · " + money(cpMonthly(c), { showPence: true }) + " A MONTH" : "NONE"}</small></h3>
     <div class="row"><label class="f"><span>Plan</span><select class="in" data-cpk="planId"><option value="">No plan</option>${s.plans.map(x=>`<option value="${esc(x.id)}" ${c.planId === x.id ? "selected" : ""}>${esc(x.name)}, ${money(x.price, { showPence: num(x.price) % 1 !== 0 })} a month</option>`).join("")}</select></label>
       ${p ? `<label class="f"><span>Their price a month, £</span><input type="number" step="0.01" data-cpk="planPrice" value="${esc(String(c.planPrice ?? p.price))}"></label>` : ""}</div>
     ${p ? `<div class="row"><label class="f"><span>Billing</span><select class="in" data-cpk="planBilling"><option value="monthly" ${c.planBilling !== "annual" ? "selected" : ""}>Monthly</option><option value="annual" ${c.planBilling === "annual" ? "selected" : ""}>Annually, ${num(s.annualDisc)}% off</option></select></label><label class="f"><span>Plan started</span><input type="date" data-cpk="planStart" value="${esc(c.planStart || "")}"></label></div>
+      ${cpUsageHtml(c)}
       <p class="note">${c.planLast ? `Last plan invoice: ${esc(cpMon(c.planLast))}.` : "No plan invoice yet. Raise it from the Invoices tab."}${p.id === "connect" && cpOfferLive() && num(c.planPrice ?? p.price) !== num(s.offer.price) ? ` <a href="#" data-cpk-offer="1">Use the existing client price, ${money(s.offer.price, { showPence: true })}</a>` : ""}</p>` : ""}
     <label style="display:flex;gap:8px;align-items:center;font-size:14px;margin-top:6px"><input type="checkbox" data-cpk="unifi" ${c.unifi ? "checked" : ""}> Has a UniFi network, so gets Connect offers</label>
     ${c.offerSent ? `<p class="note">Plan offer sent ${esc(jbNice(c.offerSent))}.</p>` : ""}
@@ -5306,6 +5357,13 @@ function prList(){
     return toks.every(t=>h.includes(t));
   });
 }
+/* Last trade price from each supplier, so the cheapest is easy to see */
+const PR_SUPS = ["Habitech", "NetXL", "Invision", "Alltrade"];
+function prSupBest(it){ const s = it && it.sup || {}; let best = null; PR_SUPS.forEach(k=>{ const p = num(s[k] && s[k].price); if(p > 0 && (!best || p < best.price)) best = { sup: k, price: p }; }); return best; }
+function prSupCells(it){ const s = it.sup || {}, best = prSupBest(it);
+  return PR_SUPS.map(k=>{ const p = s[k] && num(s[k].price); return `<td class="price spr${best && best.sup === k ? " best" : ""}" title="${p ? `${k}, ${esc(jbNice(s[k].at || ""))}` : `${k} trade price`}"><input type="number" step="0.01" min="0" data-pr-id="${esc(it.id)}" data-pr-sup="${k}" value="${p ? p.toFixed(2) : ""}" placeholder="–" aria-label="${k} price"></td>`; }).join(""); }
+function prSupHint(it){ const s = it && it.sup || {}, best = prSupBest(it); if(!best) return "";
+  return `<p class="note" style="margin:4px 0 0">Trade prices: ${PR_SUPS.filter(k=>num(s[k] && s[k].price) > 0).map(k=>`${k === best.sup ? "<b>" : ""}${k} ${money(s[k].price, { showPence: true })}${k === best.sup ? " (cheapest)</b>" : ""}`).join(" · ")}</p>`; }
 function prRowHtml(it){
   const st = prState(it);
   const chip = st === "ok" ? `<span class="xs ok"><i></i>In Xero</span>`
@@ -5317,6 +5375,7 @@ function prRowHtml(it){
     <td><input data-pr-id="${esc(it.id)}" data-pr-k="item" value="${esc(it.item)}" aria-label="Item"></td>
     <td class="sup"><input data-pr-id="${esc(it.id)}" data-pr-k="supplier" value="${esc(it.supplier && it.supplier !== "Imported from Xero" ? it.supplier : "")}" placeholder="Supplier" aria-label="Supplier"></td>
     <td class="price" style="width:110px"><input type="number" step="0.01" min="0" data-pr-id="${esc(it.id)}" data-pr-k="price" value="${num(it.price) ? num(it.price).toFixed(2) : ""}" placeholder="No price" aria-label="Sell price"></td>
+    ${prSupCells(it)}
     <td style="width:170px" id="prx_${esc(it.id)}">${chip}</td>
     <td style="width:34px"><button class="icon" title="Remove from price file" data-pra="rm" data-id="${esc(it.id)}">×</button></td></tr>`;
 }
@@ -5328,7 +5387,7 @@ function prRender(){
   const sb = $("#prSyncBtn"); if(sb){ sb.textContent = chg ? `Sync ${chg} to Xero` : "Xero up to date"; sb.disabled = !chg || prBusy; }
   if(!prMsg) prSetStatus(chg ? `${chg} change${chg===1?"":"s"} not yet in Xero` : "In step with Xero"); else prSetStatus(prMsg, prWarn);
   const rows = prList();
-  sc.innerHTML = `<table class="prtable"><thead><tr><th>Code</th><th>Item</th><th class="sup">Supplier</th><th style="text-align:right">Sell price</th><th>Xero</th><th></th></tr></thead><tbody>${rows.slice(0, prShow).map(prRowHtml).join("")}</tbody></table>
+  sc.innerHTML = `<table class="prtable"><thead><tr><th>Code</th><th>Item</th><th class="sup">Supplier</th><th style="text-align:right">Sell price</th>${PR_SUPS.map(k=>`<th class="spr" style="text-align:right">${k}</th>`).join("")}<th>Xero</th><th></th></tr></thead><tbody>${rows.slice(0, prShow).map(prRowHtml).join("")}</tbody></table>
     ${rows.length > prShow ? `<div class="prmore"><button class="btn small" data-pra="more">Show ${Math.min(200, rows.length - prShow)} more of ${rows.length - prShow}</button></div>` : rows.length ? "" : `<p class="note" style="padding:16px">Nothing matches.</p>`}`;
 }
 function prOnData(){
@@ -5380,7 +5439,11 @@ async function prSync(ids){
   prBusy = false; prSetStatus(failed ? `${done} updated in Xero, ${failed} not. Hover the red items for why.` : `${done} item${done===1?"":"s"} updated in Xero just now.`, !!failed); prRender();
 }
 $("#prScroll").addEventListener("change", async e=>{
-  const id = e.target.dataset.prId, k = e.target.dataset.prK; if(!id || !k) return;
+  const id = e.target.dataset.prId, k = e.target.dataset.prK, sk = e.target.dataset.prSup;
+  if(id && sk){ const it = products.find(x=>x.id === id); if(!it) return; const v = e.target.value === "" ? 0 : Math.round(num(e.target.value) * 100) / 100;
+    const sup = Object.assign({}, it.sup || {}); if(v) sup[sk] = { price: v, at: jbToday() }; else delete sup[sk];
+    await prWrite(id, { sup }); const nit = products.find(x=>x.id === id), row = e.target.closest("tr"); if(nit && row){ const best = prSupBest(nit); row.querySelectorAll("td.spr").forEach((td, n)=>td.classList.toggle("best", !!best && best.sup === PR_SUPS[n])); } return; }
+  if(!id || !k) return;
   const it = products.find(x=>x.id === id); if(!it) return;
   let v = e.target.value; if(k === "price") v = v === "" ? 0 : Math.round(num(v) * 100) / 100; else v = v.trim();
   if(String(it[k] ?? "") === String(v)) return;
@@ -5832,6 +5895,25 @@ function kbClientCard(c){
 let tdList = [], tdCur = null, tdSel = null, tdDirty = false, tdT = null, tdFilter = "today", tdQ = "", tdStarted = false, tdLoaded = false;
 const tdToday = () => jbIso(new Date());
 function tdSetStatus(t, warn){ const s = $("#tdStatus"); if(s){ s.textContent = t; s.classList.toggle("warn", !!warn); } }
+/* To-dos Studio adds by itself. Each has a fixed id, so it is only ever added once, even after you tick it off or delete it. */
+async function autoTask(id, title, extra){
+  if(mode !== "db") return false;
+  try{ const ref = db.collection("tasks").doc(id), seen = db.collection("settings").doc("autotasks");
+    const s = await seen.get(); const done = (s.exists && s.data().ids) || []; if(done.includes(id)) return false;
+    const t = tdNorm(Object.assign({ id, title, due: jbToday() }, extra || {})); await ref.set(t);
+    await seen.set({ ids: done.concat([id]).slice(-2000) }); return true; }catch(_){ return false; } }
+/* A finished job for someone not on a care plan: remind me to offer one. */
+function autoPlanTask(j){ try{ if(!j) return; const c = (j.clientId && clientById(j.clientId)) || clients.find(x=>cuNorm(x.name) === cuNorm(j.customer || "")); if(c && c.planId) return;
+  const who = (c && c.name) || j.customer; if(!who) return;
+  autoTask("plan-" + j.id, `Offer a care plan to ${who}`, { clientId: c ? c.id : "", jobId: j.id, notes: `${j.number} is complete. Send the care plans guide from Invoices › Send a plan offer, or mention it when you send the invoice.` }).then(ok=>{ if(ok) toast(`Added a to-do to offer ${who} a care plan.`); }); }catch(_){} }
+/* Proposals sent a week ago or more and still not accepted: add a follow up to-do. */
+function propSentOn(p){ const lg = (p.sendLog || []).map(x=>String(x.at || "").slice(0, 10)).filter(Boolean).sort(); return p.sentOn || lg[lg.length - 1] || ""; }
+async function autoFollowUps(){
+  if(mode !== "db" || !Array.isArray(list)) return; const cut = jbIso(new Date(Date.now() - 7 * 864e5));
+  for(const p of list){ if(p.qStatus !== "Sent") continue; const on = propSentOn(p); if(!on || on > cut || on < jbIso(new Date(Date.now() - 60 * 864e5))) continue;
+    const who = p.preparedFor || p.client || "the client";
+    await autoTask("fu-" + p.id + "-" + on, `Follow up ${p.ref || "proposal"}${p.titleA ? " " + p.titleA : ""} with ${who}`, { proposalId: p.id, clientId: p.clientId || "", notes: `Sent ${jbNice(on)} and not accepted yet. A quick call or email to check they have everything they need.` }); } }
+(function(){ const w = setInterval(()=>{ if(mode === "loading") return; clearInterval(w); if(mode !== "db") return; setTimeout(autoFollowUps, 15000); setInterval(autoFollowUps, 6 * 3600 * 1000); }, 1000); })();
 function tdNorm(t){ return Object.assign({ id: uid(), title: "", notes: "", due: "", time: "", done: false, doneAt: "", flag: false, clientId: "", jobId: "", proposalId: "", outlook: false, outlookId: "", created: Date.now(), updated: Date.now() }, t || {}); }
 function tdStart(){
   if(!tdStarted){
@@ -6088,12 +6170,45 @@ function ldStart(){
     } else ldLoaded = true;
     if(window.studioConnections){ db.doc("settings/planning").get().then(d=>{ const b = d.exists ? d.data() : {}; const last = b.regRun || b.lastRun; const age = last ? Date.now() - new Date(last).getTime() : Infinity; ldSetStatus(last ? "Checked " + kbWhen(new Date(last).getTime()) : ""); if(age > 6 * 36e5) ldSync(true); }).catch(()=>{}); }
   }
+  enqStart();
   ldRenderList(); ldRender();
 }
+/* ---- website enquiries (from the contact form emails), shown at the top of Leads ---- */
+let enqList = [], enqStarted = false, enqShowAll = false;
+function enqStart(){ if(enqStarted || mode !== "db") return; enqStarted = true;
+  db.collection("enquiries").onSnapshot(snap=>{ enqList = snap.docs.map(d=>Object.assign({ id: d.id }, d.data())).sort((a,b)=>String(b.received).localeCompare(String(a.received))); if($("#app").dataset.tab === "leads") ldRenderList(); enqBadge(); }, ()=>{});
+  enqSync(); }
+/* New enquiries are added to "enquiries" by the twice daily Outlook task, so there is nothing to fetch here. */
+function enqSync(){}
+function enqBadge(){ const n = enqList.filter(e=>e.status === "new").length; const b = $("#tabL"); if(b && n && !/enqb/.test(b.innerHTML)) b.insertAdjacentHTML("beforeend", ` <span class="tdbadge enqb" style="background:var(--gold);color:#1a140c">${n}</span>`); }
+function enqHtml(){
+  const rows = enqList.filter(e=>enqShowAll || e.status === "new"); if(!enqList.length) return "";
+  return `<div class="enqbox"><div class="enqhd"><b>Website enquiries</b><span>${enqList.filter(e=>e.status === "new").length} new</span><button class="btn small ghost" data-enq-all="1">${enqShowAll ? "New only" : "Show all"}</button></div>
+  ${rows.length ? rows.slice(0, 30).map(e=>`<div class="enq${e.status !== "new" ? " done" : ""}"><div class="enqt"><b>${esc(e.name || "Website enquiry")}</b><span>${esc([e.service, e.parish].filter(Boolean).join(" · "))}</span><small>${esc(e.received ? jbNice(String(e.received).slice(0, 10)) : "")}${e.status === "booked" ? " · survey booked" : e.status === "closed" ? " · closed" : ""}</small></div>
+    ${e.message ? `<p>${esc(e.message)}</p>` : ""}
+    <div class="adds">${e.status === "new" ? `<button class="btn small primary" data-enq="book" data-id="${esc(e.id)}">Book a survey</button>` : e.jobId ? `<button class="btn small" data-enq="job" data-id="${esc(e.id)}">Open job</button>` : ""}${e.email ? `<a class="btn small ghost" href="mailto:${esc(e.email)}?subject=${encodeURIComponent("Re: your enquiry to halo.je")}">Email</a>` : ""}${e.phone ? `<a class="btn small ghost" href="tel:${esc(String(e.phone).replace(/\s+/g, ""))}">Call</a>` : ""}${e.status === "new" ? `<button class="btn small ghost" data-enq="close" data-id="${esc(e.id)}">Not for me</button>` : `<button class="btn small ghost" data-enq="reopen" data-id="${esc(e.id)}">Reopen</button>`}</div></div>`).join("") : `<p class="note" style="margin:6px 0 0">No new enquiries.</p>`}</div>`;
+}
+async function enqSet(e, patch){ Object.assign(e, patch, { updated: Date.now() }); try{ await db.collection("enquiries").doc(e.id).set(e); }catch(_){ toast("Couldn't save the enquiry."); } ldRenderList(); }
+document.addEventListener("click", async ev=>{
+  if(ev.target.closest("[data-enq-all]")){ enqShowAll = !enqShowAll; ldRenderList(); return; }
+  const b = ev.target.closest("[data-enq]"); if(!b) return; const e = enqList.find(x=>x.id === b.dataset.id); if(!e) return; const a = b.dataset.enq;
+  if(a === "close") return enqSet(e, { status: "closed" });
+  if(a === "reopen") return enqSet(e, { status: "new" });
+  if(a === "job"){ setTab("jobs"); setTimeout(()=>jbOpen(e.jobId), 300); return; }
+  if(a === "book"){
+    const em = String(e.email || "").toLowerCase(), c = clients.find(x=>em && String(x.email || "").toLowerCase() === em) || clients.find(x=>cuNorm(x.name) === cuNorm(e.name || ""));
+    setTab("jobs");
+    const go = async ()=>{ const j = jbBlank(); Object.assign(j, { customer: c ? c.name : (e.name || "Website enquiry"), clientId: c ? c.id : "", email: e.email || (c && c.email) || "", phone: e.phone || (c && c.phone) || "", contact: e.name || "", address: c ? (sitesOf(c)[0] || e.parish || "") : (e.parish || ""), status: "To Book",
+        description: `Survey: ${e.service || "website enquiry"}${e.project ? " (" + e.project + ")" : ""}.${e.message ? "\n\n" + e.message : ""}` });
+      jbList.unshift(j); jbCur = jbNorm(clone(j)); jbView = "job"; jbRenderList(); jbRender(); jbSave(); if(innerWidth <= 860) setView("preview");
+      await enqSet(e, { status: "booked", jobId: j.id }); toast("Survey job created. Add the visit date and time."); };
+    jbStarted ? go() : setTimeout(go, 400);
+  }
+});
 function ldOnData(){
   if(ldCur && !ldDirty){ const f = ldList.find(l=>l.id === ldCur.id); if(f){ const ae = document.activeElement, inside = ae && $("#ldScroll").contains(ae) && /INPUT|TEXTAREA|SELECT/.test(ae.tagName); ldCur = clone(f); if(!inside && $("#app").dataset.tab === "leads") ldRender(); } }
   if($("#app").dataset.tab === "leads"){ ldRenderList(); if(!ldCur && !(document.activeElement && $("#ldScroll").contains(document.activeElement))) ldRender(); }
-  const b = $("#tabL"); if(b){ const since = jbIso(new Date(Date.now() - 2 * 864e5)); const n = ldList.filter(l=>l.status === "new" && (l.lastSeen || "") >= since && ldMatch(l)).length; b.innerHTML = `Leads${n ? ` <span class="tdbadge" style="background:var(--accent)">${n}</span>` : ""}`; }
+  const b = $("#tabL"); if(b){ const since = jbIso(new Date(Date.now() - 2 * 864e5)); const n = ldList.filter(l=>l.status === "new" && (l.lastSeen || "") >= since && ldMatch(l)).length; b.innerHTML = `Leads${n ? ` <span class="tdbadge" style="background:var(--accent)">${n}</span>` : ""}`;  enqBadge(); }
 }
 async function ldSync(quiet){
   if(ldSyncing || !window.studioConnections) return; ldSyncing = true;
@@ -6127,10 +6242,10 @@ function ldRenderList(){
   const rows = ldFiltered();
   bar.innerHTML = ldPicking ? `<span>${ldPicked.size} selected</span><button class="btn small ghost" data-lpick="all">Select all ${rows.length}</button><button class="btn small" data-lpick="no" ${ldPicked.size ? "" : "disabled"}>Not relevant</button><button class="btn small ghost danger" data-lpick="del" ${ldPicked.size ? "" : "disabled"}>Delete</button><button class="btn small ghost" data-lpick="done">Done</button>`
     : `<span>${rows.length} shown</span><button class="btn small ghost" data-lpick="start">Select</button>`;
-  box.innerHTML = rows.length ? rows.slice(0, 500).map(l=>{ const st = ldStatus(l.status), why = ldFilter === "hidden" || ldFilter === "all" ? ldWhy(l) : "", fit = ldWant(l);
+  box.innerHTML = enqHtml() + (rows.length ? rows.slice(0, 500).map(l=>{ const st = ldStatus(l.status), why = ldFilter === "hidden" || ldFilter === "all" ? ldWhy(l) : "", fit = ldWant(l);
     return `<div class="jrow ldrow ${ldSel===l.id?"on":""}" data-ld="${esc(l.id)}" style="--js:${st[2]}" role="button" tabindex="0">${ldPicking ? `<label class="tdck"><input type="checkbox" data-lpk="${esc(l.id)}" ${ldPicked.has(l.id)?"checked":""}><span></span></label>` : `<span class="jbar"></span>`}<span class="jm"><span class="n">${esc(l.ref)}${l.parish ? " · " + esc(l.parish.toUpperCase()) : ""}${/major/i.test(l.appType || "") ? " · MAJOR" : ""}</span><span class="c">${esc(String(l.address || "").split(",")[0] || l.ref)}</span><small>${esc(l.description || String(l.address || "").split(",").slice(1).join(",").trim() || "")}</small>${why ? `<small class="ldwhy">Hidden: ${esc(why)}</small>` : ""}</span>
       <span class="when">${esc(ldWhen(l.lastSeen))}${l.stage === "approved" ? `<br><span class="spill" style="--js:#4c7a5a">Approved</span>` : ""}${l.status !== "new" ? `<br><span class="spill" style="--js:${st[2]}">${esc(st[1])}</span>` : fit ? `<br><span class="spill" style="--js:var(--accent)">${esc(fit)}</span>` : ""}</span></div>`; }).join("")
-    : `<p class="note" style="padding:16px">${!ldLoaded ? "Loading…" : ldList.length ? (ldFilter === "mine" ? "Nothing matches your filters. Open ⚙ My filters to loosen them." : "Nothing here.") : "No leads yet. Press Check for new leads."}</p>`;
+    : `<p class="note" style="padding:16px">${!ldLoaded ? "Loading…" : ldList.length ? (ldFilter === "mine" ? "Nothing matches your filters. Open ⚙ My filters to loosen them." : "Nothing here.") : "No leads yet. Press Check for new leads."}</p>`);
 }
 const ldLinks = l => { const r = encodeURIComponent(l.ref); return [[`https://www.gov.je/citizen/Planning/Pages/PlanningApplicationDetail.aspx?s=1&r=${r}`, "Application"], [`https://www.gov.je/citizen/Planning/Pages/PlanningApplicationDocuments.aspx?s=1&r=${r}`, "Plans & documents"], [`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent((l.address || "") + ", Jersey")}`, "Map"]]; };
 function ldRulesHtml(){
@@ -7863,7 +7978,12 @@ function updHtml(){
   const st = UPD.state === "ready" ? `Update ${esc(UPD.live)} ready <button data-upd="1">Restart now</button>` : UPD.state === "downloading" ? "Downloading update…" : UPD.state === "checking" ? "Checking for updates…" : UPD.state === "current" ? `Up to date <button data-upd="1">Check again</button>` : UPD.state === "error" ? `Update check failed: ${esc(UPD.err)} <button data-upd="1">Try again</button>` : `<button data-upd="1">Check for updates</button>`;
   return `<span>${v}</span><span>${st}</span>`;
 }
-function updShow(){ const el = document.getElementById("tdVer"); if(el){ el.innerHTML = updHtml(); el.classList.toggle("ready", UPD.state === "ready"); } }
+function updShow(){ const el = document.getElementById("tdVer"); if(el){ el.innerHTML = updHtml(); el.classList.toggle("ready", UPD.state === "ready"); } navVerShow(); }
+let WEBVER = "";
+function navVerShow(){ const el = document.getElementById("navVer"); if(!el) return;
+  if(UPD.run){ el.innerHTML = updHtml().replace("Restart now", "Update now"); el.classList.toggle("ready", UPD.state === "ready"); return; }
+  el.innerHTML = `<span>Studio ${esc(WEBVER || "")}</span><span>Website version, always up to date</span>`; }
+(async ()=>{ try{ WEBVER = ((await (await fetch("app/version.json", { cache: "no-store" })).json()).version) || ""; }catch(_){} navVerShow(); })();
 document.addEventListener("click", e=>{ const b = e.target.closest && e.target.closest("[data-upd]"); if(!b || !UPD.run) return; hap && hap("tap"); UPD.run(true); });
 /* Weather on the Today screen: Open-Meteo (free, no key), Jersey, cached 30 minutes. */
 const WX_KEY = "halo.wx", WX_URL = "https://api.open-meteo.com/v1/forecast?latitude=49.19&longitude=-2.11&current=temperature_2m,weather_code,wind_speed_10m,is_day&daily=temperature_2m_max,temperature_2m_min,precipitation_probability_max&wind_speed_unit=mph&timezone=Europe%2FLondon&forecast_days=1";
