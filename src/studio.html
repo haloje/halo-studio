@@ -7934,6 +7934,10 @@ if(PH()){ let v = "1"; try{ v = localStorage.getItem(LS + ".today") || "1"; }cat
       if(document.visibilityState === "visible") setTimeout(check, 1500);
       else if(UPD.state === "ready" && UPD.id){ try{ P.CapacitorUpdater.set({ id: UPD.id }); }catch(_){} }
     });
+    /* On a Mac the window rarely goes into the background, so also apply a ready update when you switch to another app,
+       and check again every half hour while Studio stays open. */
+    window.addEventListener("blur", ()=>{ if(UPD.state === "ready" && UPD.id){ try{ P.CapacitorUpdater.set({ id: UPD.id }); }catch(_){} } });
+    setInterval(()=>check(), 30 * 60 * 1000);
   })();
 
   /* Face ID: lock on launch and after five minutes away; cover the screen in the app switcher */
