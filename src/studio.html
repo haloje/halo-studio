@@ -562,6 +562,21 @@ body.pdfvon .tabbar{display:none}
 .deplist label b{font-weight:500;font-variant-numeric:tabular-nums}
 .deplog{font-size:12px;color:var(--muted)}
 /* accept button on the quote */
+.sheet .cpg{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin-top:16px}
+.sheet .cpc{border:1px solid var(--d-line);border-radius:10px;padding:14px 18px 12px}
+.sheet .cpc .mono{color:var(--d-brown);display:flex;justify-content:space-between;align-items:center}
+.sheet .cpc.best{border-color:var(--d-gold);background:#fbf8f3}
+.sheet .cpb{border:1px solid var(--d-gold);border-radius:20px;padding:1px 8px;font-size:7px;letter-spacing:.2em}
+.sheet .cpc.dark{background:var(--d-dark);color:#ece7df}.sheet .cpc.dark .mono{color:var(--d-gold)}.sheet .cpc.dark .cpp{color:#f3efe9}.sheet .cpc.dark p,.sheet .cpc.dark small{color:#b5aea5}.sheet .cpc.dark ul{border-top-color:#36332f}.sheet .cpc.dark li:before{background:var(--d-gold)}
+.sheet .cpp{font-family:var(--f-display);font-weight:300;font-size:32px;line-height:1;color:var(--d-ink);margin-top:10px}
+.sheet .cpp small{font-family:var(--f-body);font-size:13px;color:var(--d-muted);margin-left:6px}
+.sheet .cpc p{margin:10px 0 8px;color:#5f5952}
+.sheet .cpc ul{list-style:none;margin:0;padding:10px 0 0;border-top:1px solid #efe9df}
+.sheet .cpc li{position:relative;padding:2px 0 2px 16px;margin:0}
+.sheet .cpc li:before{content:"";position:absolute;left:3px;top:9px;width:4px;height:4px;border-radius:50%;background:var(--d-ink)}
+.sheet .cpcn{margin-top:12px;border:1px solid var(--d-line);border-radius:10px;padding:12px 20px;display:grid;grid-template-columns:190px minmax(0,1fr);gap:24px;align-items:center;background:var(--d-cream)}
+.sheet .cpcn .mono{color:var(--d-brown)}.sheet .cpcn .cpp{font-size:28px}.sheet .cpcn p{margin:0;color:#4d4842}
+.sheet .cpnote{margin-top:14px;color:var(--d-brown)}
 .sheet .acceptbtn{display:inline-block;margin:6px 0 4px;padding:11px 22px;border-radius:30px;background:var(--d-gold,#e8b878);color:#2a1d0e;font-weight:600;font-size:13px;text-decoration:none;letter-spacing:.01em}
 .sheet .acceptnote{font-size:11px;color:#8a847c;margin:2px 0 14px}
 
@@ -1760,6 +1775,18 @@ function renderDocFull(p){
 
   if(galHtml(p,"end")) pages.push(`<article class="sheet">${galHtml(p,"end")}</article>`);
 
+  // care plans
+  if(p.carePlans !== false){
+    const cs = (typeof cpS === "function" ? cpS() : CP_DEF), four = cs.plans.filter(x=>x.id !== "connect" && !x.partner), cn = cs.plans.find(x=>x.id === "connect");
+    const pr = v => "£" + (num(v) % 1 ? num(v).toFixed(2) : num(v));
+    pages.push(`<article class="sheet"><div class="mono kick">After installation</div><h2>Four ways I look after <em>your home.</em></h2>
+      <p>Every plan includes remote monitoring, backups and regular firmware and security updates. The difference is how quickly I respond, how often I visit and how much hands on time is included. Plans run for 12 months and are paid monthly.</p>
+      <div class="cpg">${four.map(x=>`<div class="cpc${x.best ? " best" : ""}${x.id === "concierge" ? " dark" : ""}"><div class="mono">${esc(x.name)}${x.best ? `<span class="cpb">Recommended</span>` : ""}</div><div class="cpp">${pr(x.price)}<small>per month</small></div><p>${esc(x.blurb || "")}</p><ul>${(x.points||[]).map(t=>`<li>${esc(t)}</li>`).join("")}</ul></div>`).join("")}</div>
+      ${cn ? `<div class="cpcn"><div><div class="mono">${esc(cn.name)} · ${esc(cn.tag || "")}</div><div class="cpp">${pr(cn.price)}<small>per month</small></div></div><p>Just need your Ubiquiti Wi-Fi and network looked after? Monitoring, updates, backups and remote help on weekdays.</p></div>` : ""}
+      <p class="cpnote">I can start your cover as soon as the installation is complete. Just let me know which plan suits you.</p>
+    </article>`);
+  }
+
   // next steps, terms, acceptance
   const nx = lines(p.next);
   const company = p.signedFor || p.preparedFor;
@@ -1946,6 +1973,7 @@ function buildEditor(){
     <label class="check"><input type="checkbox" id="f_unit" data-k="showUnit" ${p.showUnit!==false?"checked":""}> Show the price of each item as well as the line total</label>
     <label class="f"><span>Page spacing</span><select class="in" id="f_spacing" data-k="spacing"><option value="normal" ${p.spacing!=="compact"?"selected":""}>Normal</option><option value="compact" ${p.spacing==="compact"?"selected":""}>Compact (fits more on each page)</option></select></label>
     <p class="note">Pages lay themselves out so nothing is cut in half: anything that doesn't fit moves to a continuation page. To force a break, tick "Start a new page from this line" on an item, or type <b>[new page]</b> on its own line in any text box.</p>
+    <label class="check"><input type="checkbox" data-k="carePlans" ${p.carePlans!==false?"checked":""}> Include the care plans page</label>
     ${field("afterTotal","Note under the total","area",'rows="3"')}
   </div></details>
 
