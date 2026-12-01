@@ -6273,6 +6273,7 @@ async function nativeShare(filename, data, how){
   /* On a Mac (and an iPad with a mouse) the share sheet has no Save option, so offer a proper Save dialog instead. */
   const desk = !/iPhone/.test(navigator.userAgent) && window.matchMedia && matchMedia("(pointer: fine)").matches;
   if(how !== "share" && (desk || how === "save") && P.SiteWatch){ let r = null; try{ r = await P.SiteWatch.exportFile({ path: w.uri }); }catch(_){ r = null; } if(r){ if(r.saved) toast("Saved " + name); return true; } }
+  if(how !== "share" && desk) toast("To save it, choose Copy, then paste into a Finder folder with Cmd+V.");
   await P.Share.share({ title: name, files: [w.uri] });
   return true;
 }
