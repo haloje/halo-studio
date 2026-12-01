@@ -4833,14 +4833,14 @@ async function cpPdf(only){
       pdf.setFontSize(20); pdf.setTextColor(154, 95, 31); pdf.text(`${money(s.offer.price, { showPence: true })} a month`, M + 8, y + 20);
       pdf.setFontSize(9.5); pdf.setTextColor(60, 56, 52); pdf.text(pdf.splitTextToSize(`Locked for 12 months when you join by ${cpLong(s.offer.until)}.`, 80), R - 8, y + 14, { align: "right" }); y += 38; }
     pdf.setFontSize(13); pdf.setTextColor(20, 18, 16); pdf.text("How it works", M, y); y += 6; pdf.setFontSize(10); pdf.setTextColor(60, 56, 52);
-    ["I connect your network to my monitoring so I get an alert if anything goes offline.", "Updates are tested before they reach your home and installed at a quiet time.", "If something needs a visit, I book it in at my standard rate.", `Plans run for 12 months. Pay annually and save ${num(s.annualDisc)}%.`, "To join, just reply to my email or call me on 07797 789894."].forEach(t=>{ const tl = pdf.splitTextToSize(t, R - M - 6); pdf.setFillColor(20, 18, 16); pdf.circle(M + 1.2, y - 1.1, 0.55, "F"); pdf.text(tl, M + 5, y); y += tl.length * 4.8 + 1.2; });
+    ["I connect your network to my monitoring so I get an alert if anything goes offline.", "Updates are tested before they reach your home and installed at a quiet time.", "If something needs a visit, I book it in at my standard rate.", "Plans run for 12 months and are paid monthly, with no upfront cost.", "To join, just reply to my email or call me on 07797 789894."].forEach(t=>{ const tl = pdf.splitTextToSize(t, R - M - 6); pdf.setFillColor(20, 18, 16); pdf.circle(M + 1.2, y - 1.1, 0.55, "F"); pdf.text(tl, M + 5, y); y += tl.length * 4.8 + 1.2; });
   } else {
     const cn = cpPlan("connect"), rest = s.plans.filter(p=>p.id !== "connect" && !p.partner), gw = (R - M - 6) / 2;
     if(cn){ card(cn, M, y, R - M, 48, false, 2); y += 52; }
     rest.forEach((p, i)=>{ const x = M + (i % 2) * (gw + 6); card(p, x, y, gw, 72, p.id === "concierge", 1); if(i % 2 === 1) y += 76; });
     if(rest.length % 2) y += 76;
     pdf.setFontSize(8.5); pdf.setTextColor(90, 84, 76);
-    const tl = pdf.splitTextToSize(`Plans run for 12 months with the price locked. Pay annually and save ${num(s.annualDisc)}%. Extra work is charged at my standard rates, less your plan discount. To join, reply to my email or call 07797 789894.`, R - M);
+    const tl = pdf.splitTextToSize(`Plans run for 12 months with the price locked and are paid monthly. Extra work is charged at my standard rates, less your plan discount. To join, reply to my email or call 07797 789894.`, R - M);
     pdf.text(tl, M, Math.min(y + 1, 280));
   }
   pdf.setFontSize(7.5); pdf.setTextColor(122, 116, 108); pdf.text("halo.je Limited · St Saviour, Jersey · info@halo.je · 07797 789894 · halo.je", W/2, 290, { align: "center" });
