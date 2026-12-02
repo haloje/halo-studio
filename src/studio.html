@@ -510,6 +510,8 @@ body.pdfvon .tabbar{display:none}
 .blk b{display:block;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .blk span{opacity:.9;display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .blk.sel{outline:2px solid var(--ink);outline-offset:1px}
+.blk.meet{border-left:4px solid rgba(255,255,255,.55)}
+.jrow .mtag{font-family:var(--f-body);letter-spacing:0;font-size:10px;padding:1px 6px;border-radius:8px;background:#2f7f86;color:#fff;margin-left:4px}
 .nowline{position:absolute;left:0;right:0;height:2px;background:var(--danger);z-index:2;pointer-events:none}
 .agenda{max-width:720px;margin:0 auto;padding:16px max(16px,env(safe-area-inset-left,0px)) 60px;display:grid;gap:14px}
 .agenda h4{margin:6px 0 0;font-family:var(--f-mono);font-size:10.5px;letter-spacing:.14em;text-transform:uppercase;color:var(--muted)}
@@ -1234,6 +1236,7 @@ setTimeout(function(){location.href=u;},60);document.write("<plaintext hidden>")
     <div class="actions jmode" style="margin-left:auto">
       <span class="status" id="jbStatus">Loading</span>
       <button class="btn ghost" id="jbCal" data-ol="off" title="Link the schedule to your Outlook calendar">Connect Outlook</button>
+      <button class="btn" id="jbNewMeet">New meeting</button>
       <button class="btn primary" id="jbNew">New job</button>
     </div>
     <div class="picker dmode">
@@ -3776,6 +3779,11 @@ $("#mpScroll").addEventListener("click", async e=>{
 <script>
 
 /* ================= Jobs & scheduler ================= */
+/* Meetings: booked like a job (customer, address, visits) but never chargeable: no rate, no invoice. */
+const JB_MEET = "#2f7f86";
+const jbIsMeet = j => !!j && j.type === "meeting";
+const jbKind = j => jbIsMeet(j) ? "Meeting" : "Job";
+const jbBlkColor = j => jbIsMeet(j) ? JB_MEET : jbColor(j.status);
 const JB_STATUS = [["Enquiry","#5b8fa8"],["To Book","#a08a3c"],["Scheduled","#3f6f9e"],["In Progress","#b8742a"],["On Hold","#857f77"],["To Invoice","#9a3f2f"],["Invoiced, Awaiting Payment","#6e5a90"],["Completed","#4c7a5a"]];
 const jbColor = s => (JB_STATUS.find(x=>x[0]===s) || ["", "#6e5a90"])[1];
 const jbToday = () => isoDay(new Date(Date.now() - new Date().getTimezoneOffset()*60000));
@@ -3790,7 +3798,7 @@ const LSJ = LS + ".jobs";
 const jbPendingDel = new Set();
 function jbBlank(){
   const max = jbList.reduce((a,j)=>Math.max(a, parseInt(String(j.number||"").replace(/\D/g,""))||0), 0);
-  return { id: uid(), number: "JB" + dwPad(max+1, 5), customer: "", clientId: "", email: "", site: "", reference: "", address: "", contact: "", phone: "", rate: defRate, status: "Scheduled", description: "", staff: "Ian Lamont", visits: [], time: [], notes: [], materials: [], proposalId: "", clock: null, created: new Date().toISOString().slice(0,16).replace("T"," "), updated: Date.now() };
+  return { id: uid(), type: "job", number: "JB" + dwPad(max+1, 5), customer: "", clientId: "", email: "", site: "", reference: "", address: "", contact: "", phone: "", rate: defRate, status: "Scheduled", description: "", staff: "Ian Lamont", visits: [], time: [], notes: [], materials: [], proposalId: "", clock: null, created: new Date().toISOString().slice(0,16).replace("T"," "), updated: Date.now() };
 }
 function jbNorm(j){ const o = Object.assign(jbBlank(), j || {}); ["visits","time","notes","materials","files","sheets","invoices"].forEach(k=>o[k] = Array.isArray(o[k]) ? o[k] : []); return o; }
 function jbSetStatus(t, warn){ const s = $("#jbStatus"); if(s){ s.textContent = t; s.classList.toggle("warn", !!warn); } }
@@ -3836,18 +3844,19 @@ function jbFiltered(){
   const q = jbQ.toLowerCase().split(/\s+/).filter(Boolean);
   return jbList.filter(j=>{
     if(jbFilter === "active" && j.status === "Completed") return false;
-    if(jbFilter !== "active" && jbFilter !== "all" && j.status !== jbFilter) return false;
+    if(jbFilter === "meetings"){ if(!jbIsMeet(j)) return false; }
+    else if(jbFilter !== "active" && jbFilter !== "all" && j.status !== jbFilter) return false;
     const hay = [j.number, j.customer, j.site, j.address, j.reference, j.description, j.contact].join(" ").toLowerCase();
     return q.every(t=>hay.includes(t));
   }).sort((a,b)=>{ const na = jbNext(a), nb = jbNext(b); if(na && nb) return (na.date+na.start).localeCompare(nb.date+nb.start); if(na) return -1; if(nb) return 1; return String(b.number).localeCompare(String(a.number)); });
 }
 function jbRenderList(){
   const box = $("#jbRows"), chips = $("#jbChips"); if(!box) return;
-  const counts = s => jbList.filter(j=>s==="active" ? j.status!=="Completed" : s==="all" ? true : j.status===s).length;
-  chips.innerHTML = [["active","Open"],...JB_STATUS.map(([s])=>[s,s]),["all","All"]].map(([k,l])=>`<button data-jf="${esc(k)}" aria-pressed="${jbFilter===k}">${esc(l)} ${counts(k)}</button>`).join("");
+  const counts = s => jbList.filter(j=>s==="active" ? j.status!=="Completed" : s==="all" ? true : s==="meetings" ? jbIsMeet(j) : j.status===s).length;
+  chips.innerHTML = [["active","Open"],["meetings","Meetings"],...JB_STATUS.map(([s])=>[s,s]),["all","All"]].map(([k,l])=>`<button data-jf="${esc(k)}" aria-pressed="${jbFilter===k}">${esc(l)} ${counts(k)}</button>`).join("");
   const rows = jbFiltered();
   box.innerHTML = rows.length ? rows.map(j=>{ const nx = jbNext(j), ls = jbLast(j);
-    return `<button class="jrow ${jbCur && jbCur.id===j.id ? "on" : ""}" data-job="${esc(j.id)}" style="--js:${jbColor(j.status)}"><span class="jbar"></span><span class="jm"><span class="n">${esc(j.number)}</span><span class="c">${esc(j.customer || "New job")}</span><small>${esc(j.site || j.address.split(",")[0] || j.description.split("\n")[0] || "")}</small></span><span class="when"><span class="spill">${esc(j.status)}</span><br>${nx ? jbNice(nx.date) + " " + nx.start : (j.status === "To Book" && j.recurNext) ? "Due " + jbNice(j.recurNext) : ls ? "Last " + jbNice(ls.date) : "Not booked"}</span></button>`; }).join("")
+    return `<button class="jrow ${jbCur && jbCur.id===j.id ? "on" : ""}" data-job="${esc(j.id)}" style="--js:${jbBlkColor(j)}"><span class="jbar"></span><span class="jm"><span class="n">${esc(j.number)}${jbIsMeet(j) ? ' <span class="mtag">Meeting</span>' : ""}</span><span class="c">${esc(j.customer || (jbIsMeet(j) ? "New meeting" : "New job"))}</span><small>${esc(j.site || j.address.split(",")[0] || j.description.split("\n")[0] || "")}</small></span><span class="when"><span class="spill" style="--js:${jbColor(j.status)}">${esc(j.status)}</span><br>${nx ? jbNice(nx.date) + " " + nx.start : (j.status === "To Book" && j.recurNext) ? "Due " + jbNice(j.recurNext) : ls ? "Last " + jbNice(ls.date) : "Not booked"}</span></button>`; }).join("")
     : `<p class="note" style="padding:16px">${jbList.length ? "No jobs match." : (jbStarted ? "No jobs yet. Press New job to add one." : "Loading jobs")}</p>`;
 }
 $("#jbChips").addEventListener("click", e=>{ const b = e.target.closest("[data-jf]"); if(b){ jbFilter = b.dataset.jf; jbRenderList(); } });
@@ -3906,7 +3915,7 @@ function jbWeekHtml(){
     dayItems.forEach(it=>{ it.lanes = Math.max(1, ...dayItems.filter(o=>o.s < it.e && o.e > it.s).map(o=>o.lane+1)); });
     const blocks = dayItems.map(it=>{ const top = Math.max(0, (it.s/60 - H0) * HR), h = Math.max(22, (Math.min(it.e, H1*60) - Math.max(it.s, H0*60))/60 * HR - 2), w = 100/it.lanes;
       if(it.ol) return `<a class="blk ol" href="${esc(it.ol.webLink || "#")}" target="_blank" rel="noopener" title="${esc(it.ol.subject || "Busy")} (Outlook)" style="top:${top}px;height:${h}px;left:calc(${(it.lane*w).toFixed(2)}% + 3px);right:auto;width:calc(${w.toFixed(2)}% - 6px)"><b>${esc(it.ol.subject || "Busy")}</b><span>${jbHM(it.s)}–${jbHM(Math.min(it.e, 1439))} · Outlook</span><span>${esc(it.ol.location || "")}</span></a>`;
-      return `<button class="blk ${jbCur && it.j.id===jbCur.id ? "sel" : ""}" data-jopen="${esc(it.j.id)}" style="top:${top}px;height:${h}px;left:calc(${(it.lane*w).toFixed(2)}% + 3px);right:auto;width:calc(${w.toFixed(2)}% - 6px);--js:${jbColor(it.j.status)}"><b>${esc(it.j.customer || it.j.number)}</b><span>${esc(it.v.start)}–${esc(it.v.end)} · ${esc(it.j.number)}</span><span>${esc(it.j.site || it.j.address.split(",")[0] || "")}</span></button>`; }).join("");
+      return `<button class="blk ${jbCur && it.j.id===jbCur.id ? "sel" : ""} ${jbIsMeet(it.j) ? "meet" : ""}" data-jopen="${esc(it.j.id)}" style="top:${top}px;height:${h}px;left:calc(${(it.lane*w).toFixed(2)}% + 3px);right:auto;width:calc(${w.toFixed(2)}% - 6px);--js:${jbBlkColor(it.j)}"><b>${esc(it.j.customer || it.j.number)}</b><span>${esc(it.v.start)}–${esc(it.v.end)} · ${jbIsMeet(it.j) ? "Meeting" : esc(it.j.number)}</span><span>${esc(it.j.site || it.j.address.split(",")[0] || "")}</span></button>`; }).join("");
     const now = iso === t ? (()=>{ const n = new Date(), m = n.getHours()*60+n.getMinutes(); return m > H0*60 && m < H1*60 ? `<div class="nowline" style="top:${(m/60-H0)*HR}px"></div>` : ""; })() : "";
     return `<div class="calday ${iso===t?"today":""} ${i>4?"weekend":""}" data-day="${iso}" style="height:${(H1-H0)*HR}px">${blocks}${now}</div>`;
   }).join("");
@@ -3918,25 +3927,26 @@ function jbAgendaHtml(){
   const b2 = jbIso(endD), items = jbVisitsBetween(t, b2).concat(olAgenda(t, b2)).sort((p,q)=>(p.v.date+p.v.start).localeCompare(q.v.date+q.v.start));
   if(!items.length) return `<div class="agenda"><p class="note">Nothing booked in the next three weeks.</p></div>`;
   let last = "", out = "";
-  items.forEach(it=>{ if(it.v.date !== last){ out += `<h4>${jbNice(it.v.date)}</h4>`; last = it.v.date; } if(it.ol){ out += `<a class="blk ol" href="${esc(it.ol.webLink || "#")}" target="_blank" rel="noopener"><b>${esc(it.v.start)}–${esc(it.v.end)} · ${esc(it.ol.subject || "Busy")}</b><span>Outlook${it.ol.location ? " · " + esc(it.ol.location) : ""}</span></a>`; return; } out += `<button class="blk" data-jopen="${esc(it.j.id)}" style="--js:${jbColor(it.j.status)}"><b>${esc(it.v.start)}–${esc(it.v.end)} · ${esc(it.j.customer)}</b><span>${esc(it.j.number)} · ${esc(it.j.site || it.j.address.split(",")[0] || "")}</span></button>`; });
+  items.forEach(it=>{ if(it.v.date !== last){ out += `<h4>${jbNice(it.v.date)}</h4>`; last = it.v.date; } if(it.ol){ out += `<a class="blk ol" href="${esc(it.ol.webLink || "#")}" target="_blank" rel="noopener"><b>${esc(it.v.start)}–${esc(it.v.end)} · ${esc(it.ol.subject || "Busy")}</b><span>Outlook${it.ol.location ? " · " + esc(it.ol.location) : ""}</span></a>`; return; } out += `<button class="blk ${jbIsMeet(it.j) ? "meet" : ""}" data-jopen="${esc(it.j.id)}" style="--js:${jbBlkColor(it.j)}"><b>${esc(it.v.start)}–${esc(it.v.end)} · ${esc(it.j.customer)}</b><span>${jbIsMeet(it.j) ? "Meeting" : esc(it.j.number)} · ${esc(it.j.site || it.j.address.split(",")[0] || "")}</span></button>`; });
   return `<div class="agenda">${out}</div>`;
 }
 const jbF = (k, label, type="text", extra="") => `<label class="f"><span>${label}</span>${type==="area" ? `<textarea id="jf_${k}" data-jk="${k}" ${extra}>${esc(jbCur[k])}</textarea>` : `<input id="jf_${k}" type="${type}" data-jk="${k}" value="${esc(jbCur[k])}" ${extra}>`}</label>`;
 function jbDetailHtml(j){
   const hrs = j.time.reduce((a,t)=>a + (num(t.hours)||0), 0), prop = j.proposalId && list.find(p=>p.id===j.proposalId);
   return `<div class="jdetail">
-    <div class="jhead"><span class="num">${esc(j.number)}</span><h2>${esc(j.customer || "New job")}</h2><span class="spill" style="--js:${jbColor(j.status)}">${esc(j.status)}</span></div>
+    <div class="jhead"><span class="num">${esc(j.number)}</span><h2>${esc(j.customer || (jbIsMeet(j) ? "New meeting" : "New job"))}</h2>${jbIsMeet(j) ? `<span class="spill" style="--js:${JB_MEET}">Meeting · not chargeable</span>` : ""}<span class="spill" style="--js:${jbColor(j.status)}">${esc(j.status)}</span></div>
     <div class="cbar" id="jbBar">${contactBarHtml(j.phone, j.email, j.address || j.site)}</div>
-    <div class="jcard"><h3>Job</h3>
+    <div class="jcard"><h3>${jbKind(j)}</h3>
+      <div class="row"><label class="f"><span>Type</span><select class="in" id="jf_type" data-jk="type"><option value="job" ${jbIsMeet(j)?"":"selected"}>Job (chargeable)</option><option value="meeting" ${jbIsMeet(j)?"selected":""}>Meeting (not chargeable)</option></select></label><div></div></div>
       <div class="row"><label class="f"><span>Customer</span><input id="jf_customer" type="text" data-jk="customer" value="${esc(j.customer)}" list="jbClients" autocomplete="off"></label>
         <label class="f"><span>Status</span><select class="in" id="jf_status" data-jk="status">${JB_STATUS.map(([s])=>`<option ${j.status===s?"selected":""}>${s}</option>`).join("")}</select></label></div>
       <datalist id="jbClients">${clients.map(c=>`<option value="${esc(c.name)}"></option>`).join("")}</datalist>
       <div class="row">${jbF("site","Site name")}${jbF("reference","Reference")}</div>
       ${jbF("address","Address","area",'rows="2"')}
       <div class="row3">${jbF("contact","Contact")}${jbF("phone","Phone")}${jbF("email","Email")}</div>
-      ${jbF("description","Job description","area",'rows="5"')}
+      ${jbF("description", jbIsMeet(j) ? "What the meeting is about" : "Job description","area",'rows="5"')}
       <div class="row">${jbF("staff","Staff")}<label class="f"><span>Proposal</span><select class="in" id="jf_proposalId" data-jk="proposalId"><option value="">Not linked</option>${list.slice().sort((a,b)=>b.updated-a.updated).map(p=>`<option value="${esc(p.id)}" ${j.proposalId===p.id?"selected":""}>${esc(p.ref||"No ref")} · ${esc(p.titleA||"Untitled")}</option>`).join("")}</select></label></div>
-      <div class="adds">${prop?`<button class="btn small" data-ja="openProp">Open proposal</button>`:`<button class="btn small" data-ja="newProp">New proposal for this job</button>`}${j.status!=="Completed"?`<button class="btn small" data-ja="complete">Mark completed</button>`:""}<button class="btn small ghost" data-ja="openCust">Customer record</button></div>
+      <div class="adds">${prop?`<button class="btn small" data-ja="openProp">Open proposal</button>`:`<button class="btn small" data-ja="newProp">New proposal for this job</button>`}${j.status!=="Completed"?`<button class="btn small" data-ja="complete">Mark completed</button>`:""}${jbIsMeet(j) && j.status!=="Completed" ? `<button class="btn small ghost" data-ja="meetToJob">Turn into a job</button>` : ""}<button class="btn small ghost" data-ja="openCust">Customer record</button></div>
     </div>
     <div class="jcard"><h3>Visits <small>${j.visits.length} booked</small></h3>
       ${j.visits.length ? j.visits.slice().sort((a,b)=>(a.date+a.start).localeCompare(b.date+b.start)).map(v=>`<div class="vrow">
@@ -3949,7 +3959,7 @@ function jbDetailHtml(j){
     </div>
     ${typeof tdCardHtml === "function" ? tdCardHtml({ jobId: j.id }) : ""}
     ${jbSurveyHtml(j)}
-    <div class="jcard"><h3>Time <small>${hrs.toFixed(2)} hrs · ${money(hrs*jxRate(j), {showPence:false})} at £${jxRate(j)}</small></h3>
+    <div class="jcard"><h3>Time <small>${hrs.toFixed(2)} hrs · ${jbIsMeet(j) ? "not chargeable" : `${money(hrs*jxRate(j), {showPence:false})} at £${jxRate(j)}`}</small></h3>
       <div class="clock">${j.clock ? `<span class="run">On the clock since ${esc(j.clock.slice(11,16))}</span><button class="btn small primary" data-ja="clockOff">Clock off</button>` : `<button class="btn small" data-ja="clockOn">Clock on</button>`}</div>
       ${j.clock ? `<label class="f tnote"><span>Work done this visit</span><textarea rows="3" id="jbClockNote" data-jclock="1" placeholder="What you did today. Saved with the time when you clock off.">${esc(j.clockNote || "")}</textarea></label>` : ""}
       ${j.time.slice().sort((a,b)=>(b.date+b.start).localeCompare(a.date+a.start)).map(t=>`<div class="trow">
@@ -3967,7 +3977,7 @@ function jbDetailHtml(j){
       <div class="adds"><button class="btn small" data-ja="addNote">Add note</button></div>
       <div class="note-log">${j.notes.map((n,i)=>[n,i]).sort((a,b)=>String(b[0].at).localeCompare(String(a[0].at))).map(([n,i])=>`<div class="ni"><small>${esc(n.at)} · ${esc(n.by)}${n.edited ? ` · edited ${esc(n.edited)}` : ""}<span class="nact"><button type="button" data-ja="editNote" data-id="${i}">Edit</button><button type="button" data-ja="rmNote" data-id="${i}">Delete</button></span></small><div>${esc(n.text)}</div></div>`).join("")}</div>
     </div>
-    <div class="adds"><button class="btn small ghost danger" data-ja="delJob">Delete job</button></div>
+    <div class="adds"><button class="btn small ghost danger" data-ja="delJob">Delete ${jbIsMeet(j) ? "meeting" : "job"}</button></div>
   </div>`;
 }
 $("#jbTools").addEventListener("click", async e=>{
@@ -4015,6 +4025,7 @@ $("#jbScroll").addEventListener("click", async e=>{
     return; }
   else if(act === "rmNote"){ const i = +id, n = jbCur.notes[i]; if(!n) return; const jid = jbCur.id; jbCur.notes.splice(i, 1); jbSchedule(); jbRender();
     undoToast("Note deleted.", ()=>{ const j = olFind(jid); if(!j) return; j.notes.splice(Math.min(i, j.notes.length), 0, n); if(jbCur && jbCur.id === jid){ jbSchedule(); jbRender(); } }); return; }
+  else if(act === "meetToJob"){ jbCur.type = "job"; if(!num(jbCur.rate)) jbCur.rate = defRate; toast(`${jbCur.number} is now a chargeable job at £${jxRate(jbCur)} an hour.`); }
   else if(act === "complete"){ jbCur.status = "Completed"; jxMaybeRecur(jbCur); autoPlanTask(jbCur); }
   else if(act === "openCust"){ if(jbDirty) await jbSave(); cuFromJob(jbCur); return; }
   else if(act === "openProp"){ if(jbDirty) await jbSave(); setTab("proposals"); open(jbCur.proposalId); return; }
@@ -4070,12 +4081,14 @@ $("#jbScroll").addEventListener("input", e=>{
     if(["phone","email","address","site"].includes(k)){ const cb = $("#jbBar"); if(cb) cb.innerHTML = contactBarHtml(jbCur.phone, jbCur.email, jbCur.address || jbCur.site); }
     if(k === "customer"){ const c = clients.find(x=>x.name===e.target.value); if(c){ jbCur.clientId = c.id; if(!jbCur.email) jbCur.email = c.email || ""; if(!jbCur.contact) jbCur.contact = c.contact || ""; if(!jbCur.address && (c.sites||[]).length) jbCur.address = c.sites[0]; ["email","contact","address"].forEach(f=>{ const el = $("#jf_"+f); if(el) el.value = jbCur[f]; }); } }
     if(k === "status" && e.target.value === "Completed"){ jxMaybeRecur(jbCur); autoPlanTask(jbCur); }
-    if(k === "status" || k === "proposalId"){ jbRender(); }
+    if(k === "type"){ jbCur.type = e.target.value === "meeting" ? "meeting" : "job"; }
+    if(k === "status" || k === "proposalId" || k === "type"){ jbRender(); }
     jbSchedule(); jbRenderList(); return; }
   const vid = e.target.dataset.jvId; if(vid){ const v = jbCur.visits.find(x=>x.id===vid); if(v){ v[e.target.dataset.jvK] = e.target.value; jbSchedule(); jbRenderList(); } return; }
   if(e.target.dataset.jclock){ jbCur.clockNote = e.target.value; jbSchedule(); return; }
   const tid = e.target.dataset.jtId; if(tid){ const t = jbCur.time.find(x=>x.id===tid); if(t){ t[e.target.dataset.jtK] = e.target.value; const s = jbMins(t.start), en = jbMins(t.end); if(s != null && en != null && en > s){ t.hours = Math.round((en-s)/60*100)/100; const el = $("#th_"+tid); if(el) el.textContent = t.hours.toFixed(2) + " h"; } jbSchedule(); } }
 });
+$("#jbNewMeet").addEventListener("click", async ()=>{ if(jbDirty) await jbSave(); const j = jbBlank(); j.type = "meeting"; j.rate = 0; j.reference = "Meeting"; jbList.unshift(j); jbCur = jbNorm(clone(j)); jbView = "job"; jbRenderList(); jbRender(); jbSave(); if(innerWidth <= 860) setView("preview"); const el = $("#jf_customer"); el && el.focus(); });
 $("#jbNew").addEventListener("click", async ()=>{ if(jbDirty) await jbSave(); const j = jbBlank(); jbList.unshift(j); jbCur = jbNorm(clone(j)); jbView = "job"; jbRenderList(); jbRender(); jbSave(); if(innerWidth <= 860) setView("preview"); const el = $("#jf_customer"); el && el.focus(); });
 new ResizeObserver(()=>{ if(jbView === "week" && $("#app").dataset.tab === "jobs"){ const sc = $("#jbScroll"); const isAgenda = !!sc.querySelector(".agenda"); if(isAgenda !== (sc.clientWidth < 700)) jbRender(); } }).observe($("#jbScroll"));
 
@@ -4299,7 +4312,7 @@ async function emSend(btn, vid){
 }
 
 /* ================= Job extras: materials, invoicing, files, job sheets, repeats ================= */
-const jxRate = j => num(j.rate) || defRate;
+const jxRate = j => jbIsMeet(j) ? 0 : (num(j.rate) || defRate);
 const jxQ = h => num(h) > 0 ? Math.max(1, Math.ceil(num(h) * 2 - 0.02) / 2) : 0; // one-hour minimum a day, then up to the next half hour
 /* How labour shows on the invoice: hours and rate for time-based work, one installation line for quoted (proposal) work. */
 const jxStyle = j => j.invStyle === "hours" || j.invStyle === "fixed" ? j.invStyle : (j.proposalId ? "fixed" : "hours");
@@ -4326,7 +4339,7 @@ function jxCardsHtml(j){
     </div>`).join("") || `<p class="note">Nothing used yet. Add items from your library as you fit them.</p>`}
     <div class="adds"><div class="jxlib"><input type="text" id="jxLq" data-jxlib="1" placeholder="Add from your library (${products.length})" autocomplete="off" role="combobox" aria-expanded="false" aria-controls="jxLr"><div class="libres" id="jxLr" role="listbox" hidden></div></div><button class="btn small ghost" data-jx="addMat">Add custom line</button></div>
   </div>
-  <div class="jcard"><h3>Invoice <small>${j.invoices.length ? `${j.invoices.length} raised` : "Not invoiced"}</small></h3>
+  ${jbIsMeet(j) ? `<div class="jcard"><h3>Invoice <small>Not chargeable</small></h3><p class="note">This is a meeting, so there's nothing to invoice. If it turns into paid work, use Turn into a job, or start a new job for the customer.</p></div>` : `<div class="jcard"><h3>Invoice <small>${j.invoices.length ? `${j.invoices.length} raised` : "Not invoiced"}</small></h3>
     <div class="invsum">
       <label class="check"><input type="checkbox" data-jxk="invTime" ${incT ? "checked" : ""}> Time not yet invoiced: ${u.th.toFixed(2)} hrs at £<input type="number" data-jxk="rate" value="${esc(jxRate(j))}" step="1" min="0" style="width:64px;padding:2px 6px;display:inline-block"> <b style="margin-left:auto">${money(u.tv, {showPence:true})}</b></label>
       <div class="adds" style="margin:0 0 4px 26px;gap:6px"><button class="btn small ${jxRate(j) === defRate ? "primary" : "ghost"}" data-jx="rateStd">Standard £${esc(defRate)}</button><button class="btn small ${jxRate(j) === specRate ? "primary" : "ghost"}" data-jx="rateSpec">Specialist £${esc(specRate)}</button><small class="note">One hour minimum a day, then rounded up to the next half hour.</small></div>
@@ -4339,7 +4352,7 @@ function jxCardsHtml(j){
     <div class="adds"><button class="btn small primary" data-jx="invMake" ${invTotal > 0 ? "" : "disabled"}>Create invoice</button></div>
     <p class="note">Creates the next INV number in Studio, then you can view the PDF, save it as an Outlook draft or email it. Once invoiced, those hours and materials are marked so they're never billed twice, and the job moves to Invoiced, Awaiting Payment.</p>
     ${j.invoices.length ? `<div class="invlog">${j.invoices.slice().reverse().map(x=>x.invId ? `${esc(x.at)} · <a href="#" data-ivopen="${esc(x.invId)}">${esc(x.inv)}</a> · ${money(x.total, {showPence:true})} · ${esc(((invList.find(i=>i.id===x.invId))&&invState(invList.find(i=>i.id===x.invId)))||"")}` : `${esc(x.at)} · ${esc(x.inv || "Draft")} · ${money(x.total, {showPence:true})}${x.xeroId ? ` · <a href="https://go.xero.com/AccountsReceivable/Edit.aspx?InvoiceID=${encodeURIComponent(x.xeroId)}" target="_blank" rel="noopener">Open in Xero</a>` : x.file ? " · import file" : " · check Xero drafts"}`).join("<br>")}</div>` : ""}
-  </div>
+  </div>`}
   <div class="jcard"><h3>Photos &amp; files <small>${j.files.length}</small></h3>
     ${j.files.length ? `<div class="jxfiles">${j.files.map(f=>/^image\//.test(f.type) ? `<a class="f" href="${esc(f.url)}" target="_blank" rel="noopener" style="background-image:url('${esc(f.url)}')"><span>${esc(f.name)}</span><button class="rm" title="Remove" data-jx="rmFile" data-id="${esc(f.id)}">×</button></a>` : `<a class="f doc" href="${esc(f.url)}" target="_blank" rel="noopener"><b>${esc((f.name.split(".").pop() || "file").toUpperCase())}</b>${esc(f.name)}<button class="rm" title="Remove" data-jx="rmFile" data-id="${esc(f.id)}">×</button></a>`).join("")}</div>` : `<p class="note">Site photos, plans, delivery notes. On your phone this opens the camera.</p>`}
     <div class="adds"><label class="btn small filebtn">Add photos or files<input type="file" multiple accept="image/*,application/pdf" data-jxfile="1" aria-label="Add photos or files"></label></div>
@@ -4457,7 +4470,7 @@ function jxContact(j){ const c = (j.clientId && clientById(j.clientId)) || clien
 function jxMarkInvoiced(j, label){ const u = jxUninv(j); if(j.invTime !== false) u.t.forEach(t=>t.inv = label); if(j.invMat !== false) u.m.forEach(m=>m.inv = label); }
 let jxBusy = false;
 async function jxInvoice(btn, viaFile){
-  if(jxBusy || !jbCur) return; const j = jbCur, ls = jxLines(j);
+  if(jxBusy || !jbCur) return; if(jbIsMeet(jbCur)){ toast("Meetings aren't chargeable. Turn it into a job first."); return; } const j = jbCur, ls = jxLines(j);
   if(!ls.length){ toast("Nothing left to invoice on this job."); return; }
   const ct = jxContact(j); if(!ct.name){ toast("Add the customer first."); return; }
   const total = Math.round(ls.reduce((a,l)=>a + l.qty * l.unit, 0) * 100) / 100, due = j.invDue || jbIso(new Date(Date.now() + 7*864e5)), ref = [j.number, j.reference].filter(Boolean).join(" ");
@@ -5021,7 +5034,7 @@ $("#cuScroll").addEventListener("change", e=>{
 $("#cuScroll").addEventListener("click", e=>{ const a = e.target.closest("[data-cpk-offer]"); if(!a || !cuCur) return; e.preventDefault(); cuCur.planPrice = num(cpS().offer.price); cuSchedule(); const el = $("#cuPlan"); if(el) el.outerHTML = cuPlanCard(cuCur); });
 
 async function invFromJob(btn){
-  if(jxBusy || !jbCur) return; const j = jbCur, ls = jxLines(j);
+  if(jxBusy || !jbCur) return; if(jbIsMeet(jbCur)){ toast("Meetings aren't chargeable. Turn it into a job first."); return; } const j = jbCur, ls = jxLines(j);
   if(!ls.length){ toast("Nothing left to invoice on this job."); return; }
   const ct = jxContact(j); if(!ct.name){ toast("Add the customer first."); return; }
   jxBusy = true; btn.disabled = true; btn.textContent = "Creating…";
@@ -5086,7 +5099,7 @@ function rpHtml(){
   const visits = jbList.reduce((s,j)=>s + j.visits.filter(v=>inR(v.date)).length, 0);
   const props = list.filter(p=>inR(p.date)), acc = props.filter(p=>p.qStatus === "Accepted"), sent = props.filter(p=>["Sent","Accepted","Declined"].includes(p.qStatus));
   const accVal = acc.reduce((s,p)=>s + totals(p).grand, 0);
-  const wip = jbList.map(j=>({ j, u: jxUninv(j) })).filter(x=>x.u.tv + x.u.mv > 0).sort((p,q)=>(q.u.tv+q.u.mv)-(p.u.tv+p.u.mv));
+  const wip = jbList.filter(j=>!jbIsMeet(j)).map(j=>({ j, u: jxUninv(j) })).filter(x=>x.u.tv + x.u.mv > 0).sort((p,q)=>(q.u.tv+q.u.mv)-(p.u.tv+p.u.mv));
   const wipVal = wip.reduce((s,x)=>s + x.u.tv + x.u.mv, 0);
   const byCust = new Map(); jobInv.concat(propInv).forEach(x=>byCust.set(x.who || "Unknown", (byCust.get(x.who || "Unknown") || 0) + num(x.total)));
   const statusCounts = JB_STATUS.map(([s,c])=>[s, c, jbList.filter(j=>j.status === s).length]).filter(x=>x[2]);
@@ -7635,7 +7648,7 @@ function calRange(){
 function calItems(a, b){
   const timed = [], allday = [];
   if(calShow.vs) jbVisitsBetween(a, b).forEach(({ j, v })=>{ const s = jbMins(v.start), e = jbMins(v.end);
-    const it = { kind: "vs", date: v.date, s: s ?? 9*60, e: e ?? ((s ?? 9*60) + 60), title: j.customer || j.number, sub: `${v.start || ""}${v.end ? "–" + v.end : ""} · ${j.number}`, job: j.id, color: jbColor(j.status), note: j.site || j.address || "" };
+    const it = { kind: "vs", date: v.date, s: s ?? 9*60, e: e ?? ((s ?? 9*60) + 60), title: j.customer || j.number, sub: `${v.start || ""}${v.end ? "–" + v.end : ""} · ${jbIsMeet(j) ? "Meeting" : j.number}`, job: j.id, color: jbBlkColor(j), note: j.site || j.address || "" };
     (s == null ? allday : timed).push(it); });
   if(calShow.td && typeof tdList !== "undefined") tdList.filter(t=>t.due && t.due >= a && t.due <= b && !t.done).forEach(t=>{ const s = jbMins(t.time);
     const it = { kind: "td", date: t.due, s: s ?? 0, e: (s ?? 0) + 45, title: t.title || "To-do", sub: (t.time || "") + " · To-do", task: t.id };
@@ -7705,7 +7718,7 @@ async function calClick(e){
   const day = e.target.closest("[data-cday]"); if(day){
     const r = day.getBoundingClientRect(), m = Math.max(H0*60, Math.min((H1 - 1)*60, Math.round(((e.clientY - r.top)/HR + H0) * 2) / 2 * 60)), iso = day.dataset.cday, hm = jbHM(m);
     calClosePop(); calPop = document.createElement("div"); calPop.className = "cpop";
-    calPop.innerHTML = `<h4>${esc(jbNice(iso))} at ${hm}</h4><input id="calPopT" placeholder="What, e.g. Karl Harion, fix PoE camera"><div class="adds"><button class="btn small primary" data-cp="job">New job visit</button><button class="btn small" data-cp="todo">Add to-do</button><button class="btn small ghost" data-cp="x">Cancel</button></div>`;
+    calPop.innerHTML = `<h4>${esc(jbNice(iso))} at ${hm}</h4><input id="calPopT" placeholder="What, e.g. Karl Harion, fix PoE camera"><div class="adds"><button class="btn small primary" data-cp="job">New job visit</button><button class="btn small" data-cp="meet">New meeting</button><button class="btn small" data-cp="todo">Add to-do</button><button class="btn small ghost" data-cp="x">Cancel</button></div>`;
     document.body.appendChild(calPop);
     const x = Math.min(innerWidth - 300, Math.max(8, e.clientX - 140)), y = Math.min(innerHeight - 140, e.clientY + 8); Object.assign(calPop.style, { left: x + "px", top: y + "px" });
     calPop.dataset.iso = iso; calPop.dataset.hm = hm; setTimeout(()=>{ const i = $("#calPopT"); i && i.focus(); }, 30);
@@ -7714,9 +7727,9 @@ async function calClick(e){
       if(b.dataset.cp === "x"){ calClosePop(); return; }
       if(b.dataset.cp === "todo"){ if(!what){ toast("Type what the to-do is first."); return; } calClosePop(); await tdAdd(what, { due: iso, time: hm }); toast("To-do added."); calRender(); return; }
       calClosePop(); if(typeof jbDirty !== "undefined" && jbDirty) await jbSave();
-      const j = jbBlank(); j.description = what; j.customer = what.split(",")[0].trim(); j.visits.push({ id: uid(), date: iso, start: hm, end: jbHM(Math.min(jbMins(hm) + 120, 23*60)), staff: j.staff || "Ian Lamont", note: "", studio: true });
+      const j = jbBlank(); if(b.dataset.cp === "meet"){ j.type = "meeting"; j.rate = 0; j.reference = "Meeting"; } j.description = what; j.customer = what.split(",")[0].trim(); j.visits.push({ id: uid(), date: iso, start: hm, end: jbHM(Math.min(jbMins(hm) + 120, 23*60)), staff: j.staff || "Ian Lamont", note: "", studio: true });
       jbList.unshift(j); jbCur = jbNorm(clone(j)); jbSave(); setTab("jobs"); jbView = "job"; jbRenderList(); jbRender(); if(innerWidth <= 860) setView("preview");
-      toast(`${j.number} booked for ${jbNice(iso)} at ${hm}. Add the customer and details here.`); });
+      toast(`${jbIsMeet(j) ? "Meeting" : j.number} booked for ${jbNice(iso)} at ${hm}. Add the customer and details here.`); });
   }
 }
 addEventListener("click", e=>{ if(calPop && !calPop.contains(e.target) && !e.target.closest("[data-cday]")) calClosePop(); });
