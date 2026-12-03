@@ -4589,7 +4589,55 @@ async function invPdf(inv, ext){
   pdf.setFontSize(7.5); pdf.setTextColor(122, 116, 108);
   pdf.text([s.company, s.address].filter(Boolean).join(" · "), W/2, 284, { align: "center" });
   pdf.text([s.companyNo ? "Company no. " + s.companyNo : "", s.email, s.phone, s.web].filter(Boolean).join(" · "), W/2, 288, { align: "center" });
+  if(invCareOn(inv)) invCarePage(pdf, s);
   return pdf;
+}
+/* the care plans page goes on every invoice, unless it is a care plan invoice, the client is already on a plan, or it is switched off on the invoice */
+function invCareOn(inv){
+  if(!inv || inv.carePlans === false) return false;
+  if((inv.lines || []).some(l=>l.kind === "plan")) return false;
+  const c = typeof invClient === "function" ? invClient(inv.client) : null;
+  return !(c && c.planId);
+}
+function invCarePage(pdf, s){
+  const cs = typeof cpS === "function" ? cpS() : CP_DEF, four = cs.plans.filter(x=>x.id !== "connect" && !x.partner).slice(0, 4), cn = cs.plans.find(x=>x.id === "connect");
+  const pr = v => "£" + (num(v) % 1 ? num(v).toFixed(2) : num(v));
+  const W = 210, M = 18, R = W - M; pdf.addPage();
+  pdf.setFillColor(18, 17, 16); pdf.rect(0, 0, W, 36, "F");
+  try{ pdf.addImage(LOGO, "PNG", M, 9, 44, 17); }catch(_){}
+  pdf.setTextColor(232, 184, 120); pdf.setFontSize(9); pdf.text("AFTER INSTALLATION", R, 15, { align: "right" });
+  pdf.setTextColor(243, 239, 233); pdf.setFontSize(16); pdf.text("Care plans", R, 24, { align: "right" });
+  let y = 50; pdf.setTextColor(20, 18, 16); pdf.setFontSize(18); pdf.text("Four ways I look after your home", M, y);
+  y += 8; pdf.setFontSize(9.5); pdf.setTextColor(60, 56, 52);
+  const intro = pdf.splitTextToSize("Every plan includes remote monitoring, backups and regular firmware and security updates. The difference is how quickly I respond, how often I visit and how much hands on time is included. Plans run for 12 months and are paid monthly.", R - M);
+  pdf.text(intro, M, y); y += intro.length * 4.6 + 5;
+  const gap = 6, cw = (R - M - gap) / 2, ch = 66;
+  four.forEach((x, i)=>{
+    const cx = M + (i % 2) * (cw + gap), cy = y + Math.floor(i / 2) * (ch + gap), dark = x.id === "concierge";
+    if(dark){ pdf.setFillColor(18, 17, 16); pdf.rect(cx, cy, cw, ch, "F"); } else { pdf.setFillColor(248, 245, 240); pdf.rect(cx, cy, cw, ch, "F"); }
+    if(x.best){ pdf.setDrawColor(201, 150, 82); pdf.setLineWidth(0.6); pdf.rect(cx, cy, cw, ch, "S"); pdf.setLineWidth(0.2); }
+    let ty = cy + 9; pdf.setFontSize(8); pdf.setTextColor(dark ? 232 : 154, dark ? 184 : 95, dark ? 120 : 31);
+    pdf.text(String(x.name || "").toUpperCase(), cx + 6, ty);
+    if(x.best){ pdf.setTextColor(154, 95, 31); pdf.text("RECOMMENDED", cx + cw - 6, ty, { align: "right" }); }
+    ty += 10; pdf.setFontSize(18); pdf.setTextColor(dark ? 243 : 20, dark ? 239 : 18, dark ? 233 : 16); pdf.text(pr(x.price), cx + 6, ty);
+    const pw = pdf.getTextWidth(pr(x.price)); pdf.setFontSize(8.5); pdf.setTextColor(dark ? 190 : 122, dark ? 184 : 116, dark ? 176 : 108); pdf.text("per month", cx + 8 + pw, ty);
+    ty += 7; pdf.setFontSize(8.5); pdf.setTextColor(dark ? 217 : 60, dark ? 214 : 56, dark ? 207 : 52);
+    const bl = pdf.splitTextToSize(String(x.blurb || ""), cw - 12); pdf.text(bl, cx + 6, ty); ty += bl.length * 4 + 3;
+    pdf.setFontSize(8.2);
+    (x.points || []).forEach(t=>{ const tl = pdf.splitTextToSize(String(t), cw - 16); if(ty + tl.length * 3.9 > cy + ch - 3) return;
+      pdf.setFillColor(201, 150, 82); pdf.circle(cx + 7.2, ty - 1.1, 0.7, "F"); pdf.text(tl, cx + 10, ty); ty += tl.length * 3.9 + 1.2; });
+  });
+  y += 2 * ch + gap + 6;
+  if(cn){ pdf.setFillColor(243, 239, 233); pdf.rect(M, y, R - M, 20, "F");
+    pdf.setFontSize(8); pdf.setTextColor(154, 95, 31); pdf.text(`${String(cn.name || "").toUpperCase()} · ${String(cn.tag || "").toUpperCase()}`, M + 6, y + 7);
+    pdf.setFontSize(13); pdf.setTextColor(20, 18, 16); pdf.text(pr(cn.price) + " per month", M + 6, y + 15);
+    pdf.setFontSize(8.5); pdf.setTextColor(60, 56, 52); pdf.text(pdf.splitTextToSize("Just need your Ubiquiti Wi-Fi and network looked after? Monitoring, updates, backups and remote help on weekdays.", 90), M + 82, y + 8);
+    y += 28; }
+  pdf.setFontSize(9.5); pdf.setTextColor(60, 56, 52);
+  pdf.text(pdf.splitTextToSize("I can start your cover as soon as the installation is complete. Just let me know which plan suits you.", R - M), M, y);
+  pdf.setFontSize(7.5); pdf.setTextColor(122, 116, 108);
+  pdf.text([s.company, s.address].filter(Boolean).join(" · "), W/2, 284, { align: "center" });
+  pdf.text([s.companyNo ? "Company no. " + s.companyNo : "", s.email, s.phone, s.web].filter(Boolean).join(" · "), W/2, 288, { align: "center" });
 }
 async function invPdfView(inv){ if(!window.jspdf){ toast("The PDF maker didn't load. Reload the page and try again."); return; } const pdf = await invPdf(inv); offer(`${inv.number} ${inv.client.name || ""}.pdf`.replace(/\s+\.pdf$/, ".pdf"), pdf.output("blob")); }
 /* the cover note that goes in the email with the invoice PDF: shown and editable on each invoice */
@@ -4627,6 +4675,7 @@ function invOpen(id){
     <label class="f"><span>Address</span><textarea id="invAddr" rows="3" placeholder="Billing address">${esc(inv.client.address || "")}</textarea></label>
     <label class="f"><span>Client email</span><input type="email" id="invTo" value="${esc(inv.client.email || "")}" placeholder="name@example.com"><small class="note" id="invToNote"></small></label>
     ${inv.status !== "paid" && inv.status !== "void" ? `<label class="f"><span>Message with the invoice</span><textarea id="invNote" rows="9">${esc(inv.note || invNoteDefault(inv))}</textarea><small class="note">This goes in the email above your signature, with the PDF attached. <a href="#" id="invNoteReset">Reset to the standard message</a></small></label>` : ""}
+    ${(inv.lines || []).some(l=>l.kind === "plan") ? "" : `<label class="check"><input type="checkbox" id="invCare" ${inv.carePlans !== false ? "checked" : ""}> Add the care plans page to the PDF${(()=>{ const c = invClient(inv.client); return c && c.planId ? " <small class=\"note\">(left off: this client is already on a plan)</small>" : ""; })()}</label>`}
     <div class="menu">
       <button data-iv="pdf">${IC2.doc}View or download PDF</button>
       ${inv.status !== "paid" && inv.status !== "void" ? `<button data-iv="draft">${IC2.open}Save as Outlook draft to check and send</button><button data-iv="send">${IC2.open}Email it to the client now</button><button data-iv="paid">${IC2.time}Mark as paid</button><button data-iv="part">${IC2.time}Record a part payment</button>` : ""}
@@ -4637,6 +4686,7 @@ function invOpen(id){
       p.querySelector(".menu").addEventListener("click", async e=>{ const b = e.target.closest("[data-iv]"); if(!b) return; const a = b.dataset.iv;
       { let ch = false; const set = (sel, k)=>{ const v = (p.querySelector(sel) || {}).value; if(v != null && v.trim() !== (inv.client[k] || "")){ inv.client[k] = v.trim(); ch = true; } };
         set("#invTo", "email"); set("#invName", "name"); set("#invAddr", "address");
+        { const cb = p.querySelector("#invCare"); if(cb && (inv.carePlans !== false) !== cb.checked){ inv.carePlans = cb.checked; ch = true; } }
         { const nt = p.querySelector("#invNote"); if(nt){ const v = nt.value.trim(), d = invNoteDefault(inv).trim(); const nv = v && v !== d ? v : ""; if(nv !== (inv.note || "")){ inv.note = nv; ch = true; } } }
         if(ch) await invSave(inv);
         const cr = invClient(inv.client); if(cr && inv.client.email && !cr.email) writeClient(Object.assign({}, cr, { email: inv.client.email, updated: Date.now() })); }
