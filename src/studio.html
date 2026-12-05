@@ -3803,6 +3803,18 @@ function jbBlank(){
 function jbNorm(j){ const o = Object.assign(jbBlank(), j || {}); ["visits","time","notes","materials","files","sheets","invoices"].forEach(k=>o[k] = Array.isArray(o[k]) ? o[k] : []); return o; }
 function jbSetStatus(t, warn){ const s = $("#jbStatus"); if(s){ s.textContent = t; s.classList.toggle("warn", !!warn); } }
 function jbSchedule(){ jbDirty = true; jbSetStatus("Unsaved"); clearTimeout(jbSaveT); jbSaveT = setTimeout(jbSave, 800); }
+/* when an invoice is voided, free up the job's time and materials it covered so they can be invoiced again */
+async function invReleaseJob(inv){
+  if(!inv || !inv.jobId || typeof jbList === "undefined") return;
+  const base = (jbCur && jbCur.id === inv.jobId) ? jbCur : jbList.find(x=>x.id === inv.jobId); if(!base) return;
+  let n = 0; (base.time || []).concat(base.materials || []).forEach(x=>{ if(x.inv === inv.number){ delete x.inv; n++; } });
+  (base.invoices || []).forEach(r=>{ if(r.inv === inv.number) r.void = true; });
+  if(!n) return;
+  if(base.status === "Invoiced" || base.status === "Completed") base.status = "To Invoice";
+  if(jbCur && jbCur.id === base.id){ jbSave(); if(typeof jbRender === "function") jbRender(); }
+  else if(mode === "db"){ base.updated = Date.now(); try{ await db.collection("jobs").doc(base.id).set({ number: base.number, customer: base.customer, status: base.status, updated: base.updated, data: base }); }catch(_){} }
+  toast(`${inv.number} voided. ${base.number}'s time and materials can be invoiced again.`);
+}
 async function jbSave(){
   if(!jbCur) return; if(jbSaving){ jbSchedule(); return; }
   jbCur.updated = Date.now(); const snap = clone(jbCur);
@@ -4687,7 +4699,7 @@ function invOpen(id){
       if(a === "paid"){ inv.status = "paid"; inv.paid = inv.total; inv.paidAt = jbToday(); await invSave(inv); invJobPaid(inv); toast(`${inv.number} marked as paid.`); sheetClose(); invRefresh(); return; }
       if(a === "part"){ const v = prompt(`Amount received for ${inv.number} (balance ${money(invOwed(inv), { showPence: true })})`); const n = num(v); if(!(n > 0)) return; inv.paid = Math.round((num(inv.paid) + n) * 100) / 100; inv.payments = (inv.payments || []).concat([{ at: jbToday(), amount: n }]); if(inv.paid >= inv.total - 0.005){ inv.status = "paid"; inv.paidAt = jbToday(); invJobPaid(inv); } await invSave(inv); toast(`Recorded ${money(n, { showPence: true })} against ${inv.number}.`); sheetClose(); invRefresh(); return; }
       if(a === "unpaid"){ inv.status = "sent"; inv.paid = 0; delete inv.paidAt; inv.payments = []; await invSave(inv); sheetClose(); invRefresh(); return; }
-      if(a === "void"){ if(!confirm(`Void ${inv.number}? It stays on record but no longer counts as owed.`)) return; inv.status = "void"; await invSave(inv); sheetClose(); invRefresh(); return; }
+      if(a === "void"){ if(!confirm(`Void ${inv.number}? It stays on record but no longer counts as owed, and the job's time and materials can be invoiced again.`)) return; inv.status = "void"; await invSave(inv); await invReleaseJob(inv); sheetClose(); invRefresh(); return; }
     }); });
 }
 /* no email on the invoice: take it from the customer record, or look the client up in Outlook */
