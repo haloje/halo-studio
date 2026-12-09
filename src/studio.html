@@ -4478,6 +4478,8 @@ function jxNote(s){
   t = t.charAt(0).toUpperCase() + t.slice(1);
   return /[.!?]$/.test(t) ? t : t + ".";
 }
+const WEEKEND = { mult: 1.5, min: 2 };
+const jxWeekend = d => { const w = new Date(d + "T12:00:00").getDay(); return w === 0 || w === 6; };
 function jxLines(j){
   const u = jxUninv(j), out = [], rate = jxRate(j);
   const work = String(j.description || "").trim(); if(work) out.push({ desc: work, qty: 0, unit: 0, kind: "desc" });
@@ -4489,7 +4491,8 @@ function jxLines(j){
       const p = j.proposalId && typeof list !== "undefined" && list.find(x=>x.id === j.proposalId), val = Math.round(u.th * rate * 100) / 100;
       if(val > 0) out.push({ desc: "Installation, programming and commissioning" + (p && p.ref ? ` as quoted (${[p.ref, p.rev].filter(Boolean).join(" ")})` : ""), qty: 1, unit: val, kind: "time" });
       if(val > 0 && j.invNotes !== false){ const done = days.filter(d=>said(d)); if(done.length){ out.push({ desc: "Work carried out", qty: 0, unit: 0, kind: "desc" }); done.forEach(d=>out.push({ desc: `${when(d)}. ${said(d)}`, qty: 0, unit: 0, kind: "desc" })); } }
-    } else days.forEach(d=>{ const h = byDay.get(d), n = j.invNotes !== false ? said(d) : "", q = jxQ(h); if(q > 0) out.push({ desc: `${when(d)}.${n ? " " + n : ""}`, qty: q, unit: rate, kind: "time" }); }); }
+    } else days.forEach(d=>{ const h = byDay.get(d), n = j.invNotes !== false ? said(d) : "", we = jxWeekend(d), q = we && jxQ(h) > 0 ? Math.max(WEEKEND.min, jxQ(h)) : jxQ(h);
+      if(q > 0) out.push({ desc: `${when(d)}.${n ? " " + n : ""}${we ? ` Weekend rate, time and a half${q > jxQ(h) ? `, ${WEEKEND.min} hour minimum` : ""}.` : ""}`, qty: q, unit: we ? Math.round(rate * WEEKEND.mult * 100) / 100 : rate, kind: "time" }); }); }
   if(j.invMat !== false) u.m.forEach(x=>out.push({ desc: [x.item, x.model].filter(Boolean).join(" – "), qty: num(x.qty) || 1, unit: Math.round(num(x.price) * 100) / 100, kind: "mat" }));
   return out.some(l=>l.kind !== "desc") ? out : [];
 }
