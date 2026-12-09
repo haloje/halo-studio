@@ -4638,7 +4638,7 @@ function invCarePage(pdf, s){
   y += 8; pdf.setFontSize(9.5); pdf.setTextColor(60, 56, 52);
   const intro = pdf.splitTextToSize("Every plan includes remote monitoring, backups and regular firmware and security updates. The difference is how quickly I respond, how often I visit and how much hands on time is included. Plans run for 12 months and are paid monthly.", R - M);
   pdf.text(intro, M, y); y += intro.length * 4.6 + 5;
-  const cols = four.length === 3 ? 3 : 2, gap = 6, cw = (R - M - gap * (cols - 1)) / cols, ch = cols === 3 ? 80 : 66;
+  const cols = four.length === 3 ? 3 : 2, gap = 6, cw = (R - M - gap * (cols - 1)) / cols, ch = cols === 3 ? 80 : 76;
   four.forEach((x, i)=>{
     const cx = M + (i % cols) * (cw + gap), cy = y + Math.floor(i / cols) * (ch + gap), dark = x.id === "concierge";
     if(dark){ pdf.setFillColor(18, 17, 16); pdf.rect(cx, cy, cw, ch, "F"); } else { pdf.setFillColor(248, 245, 240); pdf.rect(cx, cy, cw, ch, "F"); }
@@ -4896,8 +4896,8 @@ const CP_DEF = {
       points: ["Remote help weekdays 8am to 6pm, within 4 hours", "Engineer on site the next working day", "Two health visits and 2 hours on site a year", "Warranty handling, with loan equipment where available", "10% off any extra work"] },
     { id: "priority", name: "Priority", tag: "Larger homes", price: 149, blurb: "For larger homes where downtime simply is not an option.", best: true,
       points: ["Remote help weekdays 8am to 8pm, within 2 hours", "Next working day on site, same day if urgent", "Three health visits and 4 hours on site a year", "Warranty handling, with loan equipment where available", "15% off any extra work"] },
-    { id: "concierge", name: "Concierge", tag: "Estates", price: 199, hidden: true, blurb: "For estates and homes that need someone on call around the clock.",
-      points: ["24/7 emergency line, 1 hour response", "Same day on site, 4 hours for emergencies", "Four health visits and 8 hours on site a year", "Warranty handling, with loan equipment where available", "20% off any extra work"] },
+    { id: "concierge", name: "Concierge", tag: "Estates", price: 199, blurb: "For estates and larger homes that want help at weekends too.",
+      points: ["Remote help weekdays 8am to 8pm, within 1 hour", "Weekend help when I'm available, remote first", "Same day on site for urgent faults", "Four health visits and 8 hours on site a year", "Warranty handling, with loan equipment where available", "20% off any extra work, weekends included"] },
     { id: "partner", name: "On-site partner", tag: "Alongside your integrator", price: 85, partner: true, blurb: "For homes looked after remotely by another integrator, with me as the local engineer on the ground.",
       points: ["12 hours on site a year, used whenever you need them", "Unused hours roll over within the year", "Engineer on site the next working day", "Fault finding and hardware swaps on site", "I work alongside your integrator, who keeps programming and remote support", "10% off any time beyond your hours"] }
   ],
