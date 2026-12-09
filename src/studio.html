@@ -575,7 +575,7 @@ body.pdfvon .tabbar{display:none}
 .navver:empty{display:none}
 .navver button{margin-left:6px;padding:3px 10px;border-radius:20px;border:1px solid var(--line);background:none;color:var(--ink);font:500 11.5px/1.3 var(--f-body);cursor:pointer}
 .navver.ready span:last-child{color:var(--ink)}.navver.ready button{background:var(--gold);border-color:transparent;color:#1a140c}
-.sheet .cpg{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin-top:16px}
+.sheet .cpg{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin-top:16px}.sheet .cpg.c3{grid-template-columns:repeat(3,minmax(0,1fr))}
 .sheet .cpc{border:1px solid var(--d-line);border-radius:10px;padding:14px 18px 12px}
 .sheet .cpc .mono{color:var(--d-brown);display:flex;justify-content:space-between;align-items:center}
 .sheet .cpc.best{border-color:var(--d-gold);background:#fbf8f3}
@@ -1794,11 +1794,11 @@ function renderDocFull(p){
 
   // care plans
   if(p.carePlans !== false){
-    const cs = (typeof cpS === "function" ? cpS() : CP_DEF), four = cs.plans.filter(x=>x.id !== "connect" && !x.partner), cn = cs.plans.find(x=>x.id === "connect");
+    const cs = (typeof cpS === "function" ? cpS() : CP_DEF), four = cs.plans.filter(x=>x.id !== "connect" && !x.partner && !x.hidden), cn = cs.plans.find(x=>x.id === "connect");
     const pr = v => "£" + (num(v) % 1 ? num(v).toFixed(2) : num(v));
-    pages.push(`<article class="sheet"><div class="mono kick">After installation</div><h2>Four ways I look after <em>your home.</em></h2>
+    pages.push(`<article class="sheet"><div class="mono kick">After installation</div><h2>${cpWord(four.length)} ways I look after <em>your home.</em></h2>
       <p>Every plan includes remote monitoring, backups and regular firmware and security updates. The difference is how quickly I respond, how often I visit and how much hands on time is included. Plans run for 12 months and are paid monthly.</p>
-      <div class="cpg">${four.map(x=>`<div class="cpc${x.best ? " best" : ""}${x.id === "concierge" ? " dark" : ""}"><div class="mono">${esc(x.name)}${x.best ? `<span class="cpb">Recommended</span>` : ""}</div><div class="cpp">${pr(x.price)}<small>per month</small></div><p>${esc(x.blurb || "")}</p><ul>${(x.points||[]).map(t=>`<li>${esc(t)}</li>`).join("")}</ul></div>`).join("")}</div>
+      <div class="cpg${four.length === 3 ? " c3" : ""}">${four.map(x=>`<div class="cpc${x.best ? " best" : ""}${x.id === "concierge" ? " dark" : ""}"><div class="mono">${esc(x.name)}${x.best ? `<span class="cpb">Recommended</span>` : ""}</div><div class="cpp">${pr(x.price)}<small>per month</small></div><p>${esc(x.blurb || "")}</p><ul>${(x.points||[]).map(t=>`<li>${esc(t)}</li>`).join("")}</ul></div>`).join("")}</div>
       ${cn ? `<div class="cpcn"><div><div class="mono">${esc(cn.name)} · ${esc(cn.tag || "")}</div><div class="cpp">${pr(cn.price)}<small>per month</small></div></div><p>Just need your Ubiquiti Wi-Fi and network looked after? Monitoring, updates, backups and remote help on weekdays.</p></div>` : ""}
       <p class="cpnote">I can start your cover as soon as the installation is complete. Just let me know which plan suits you.</p>
     </article>`);
@@ -4607,20 +4607,20 @@ function invCareOn(inv){
   return !(c && c.planId);
 }
 function invCarePage(pdf, s){
-  const cs = typeof cpS === "function" ? cpS() : CP_DEF, four = cs.plans.filter(x=>x.id !== "connect" && !x.partner).slice(0, 4), cn = cs.plans.find(x=>x.id === "connect");
+  const cs = typeof cpS === "function" ? cpS() : CP_DEF, four = cs.plans.filter(x=>x.id !== "connect" && !x.partner && !x.hidden).slice(0, 4), cn = cs.plans.find(x=>x.id === "connect");
   const pr = v => "£" + (num(v) % 1 ? num(v).toFixed(2) : num(v));
   const W = 210, M = 18, R = W - M; pdf.addPage();
   pdf.setFillColor(18, 17, 16); pdf.rect(0, 0, W, 36, "F");
   try{ pdf.addImage(LOGO, "PNG", M, 9, 44, 17); }catch(_){}
   pdf.setTextColor(232, 184, 120); pdf.setFontSize(9); pdf.text("AFTER INSTALLATION", R, 15, { align: "right" });
   pdf.setTextColor(243, 239, 233); pdf.setFontSize(16); pdf.text("Care plans", R, 24, { align: "right" });
-  let y = 50; pdf.setTextColor(20, 18, 16); pdf.setFontSize(18); pdf.text("Four ways I look after your home", M, y);
+  let y = 50; pdf.setTextColor(20, 18, 16); pdf.setFontSize(18); pdf.text(`${cpWord(four.length)} ways I look after your home`, M, y);
   y += 8; pdf.setFontSize(9.5); pdf.setTextColor(60, 56, 52);
   const intro = pdf.splitTextToSize("Every plan includes remote monitoring, backups and regular firmware and security updates. The difference is how quickly I respond, how often I visit and how much hands on time is included. Plans run for 12 months and are paid monthly.", R - M);
   pdf.text(intro, M, y); y += intro.length * 4.6 + 5;
-  const gap = 6, cw = (R - M - gap) / 2, ch = 66;
+  const cols = four.length === 3 ? 3 : 2, gap = 6, cw = (R - M - gap * (cols - 1)) / cols, ch = cols === 3 ? 80 : 66;
   four.forEach((x, i)=>{
-    const cx = M + (i % 2) * (cw + gap), cy = y + Math.floor(i / 2) * (ch + gap), dark = x.id === "concierge";
+    const cx = M + (i % cols) * (cw + gap), cy = y + Math.floor(i / cols) * (ch + gap), dark = x.id === "concierge";
     if(dark){ pdf.setFillColor(18, 17, 16); pdf.rect(cx, cy, cw, ch, "F"); } else { pdf.setFillColor(248, 245, 240); pdf.rect(cx, cy, cw, ch, "F"); }
     if(x.best){ pdf.setDrawColor(201, 150, 82); pdf.setLineWidth(0.6); pdf.rect(cx, cy, cw, ch, "S"); pdf.setLineWidth(0.2); }
     let ty = cy + 9; pdf.setFontSize(8); pdf.setTextColor(dark ? 232 : 154, dark ? 184 : 95, dark ? 120 : 31);
@@ -4634,7 +4634,7 @@ function invCarePage(pdf, s){
     (x.points || []).forEach(t=>{ const tl = pdf.splitTextToSize(String(t), cw - 16); if(ty + tl.length * 3.9 > cy + ch - 3) return;
       pdf.setFillColor(201, 150, 82); pdf.circle(cx + 7.2, ty - 1.1, 0.7, "F"); pdf.text(tl, cx + 10, ty); ty += tl.length * 3.9 + 1.2; });
   });
-  y += 2 * ch + gap + 6;
+  y += Math.ceil(four.length / cols) * (ch + gap) + 6;
   if(cn){ pdf.setFillColor(243, 239, 233); pdf.rect(M, y, R - M, 20, "F");
     pdf.setFontSize(8); pdf.setTextColor(154, 95, 31); pdf.text(`${String(cn.name || "").toUpperCase()} · ${String(cn.tag || "").toUpperCase()}`, M + 6, y + 7);
     pdf.setFontSize(13); pdf.setTextColor(20, 18, 16); pdf.text(pr(cn.price) + " per month", M + 6, y + 15);
@@ -4875,8 +4875,8 @@ const CP_DEF = {
     { id: "care", name: "Care", tag: "Family homes", price: 99, blurb: "For family homes that rely on their system every day.",
       points: ["Remote help weekdays 8am to 6pm, within 4 hours", "Engineer on site the next working day", "Two health visits and 2 hours on site a year", "Warranty handling, with loan equipment where available", "10% off any extra work"] },
     { id: "priority", name: "Priority", tag: "Larger homes", price: 149, blurb: "For larger homes where downtime simply is not an option.", best: true,
-      points: ["Remote help 7 days 8am to 8pm, within 2 hours", "Next working day on site, same day if urgent", "Three health visits and 4 hours on site a year", "Warranty handling, with loan equipment where available", "15% off any extra work"] },
-    { id: "concierge", name: "Concierge", tag: "Estates", price: 199, blurb: "For estates and homes that need someone on call around the clock.",
+      points: ["Remote help weekdays 8am to 8pm, within 2 hours", "Next working day on site, same day if urgent", "Three health visits and 4 hours on site a year", "Warranty handling, with loan equipment where available", "15% off any extra work"] },
+    { id: "concierge", name: "Concierge", tag: "Estates", price: 199, hidden: true, blurb: "For estates and homes that need someone on call around the clock.",
       points: ["24/7 emergency line, 1 hour response", "Same day on site, 4 hours for emergencies", "Four health visits and 8 hours on site a year", "Warranty handling, with loan equipment where available", "20% off any extra work"] },
     { id: "partner", name: "On-site partner", tag: "Alongside your integrator", price: 85, partner: true, blurb: "For homes looked after remotely by another integrator, with me as the local engineer on the ground.",
       points: ["12 hours on site a year, used whenever you need them", "Unused hours roll over within the year", "Engineer on site the next working day", "Fault finding and hardware swaps on site", "I work alongside your integrator, who keeps programming and remote support", "10% off any time beyond your hours"] }
@@ -4929,6 +4929,7 @@ function cpCardHtml(){
     <p class="note">${uni.length} customers marked as having UniFi${sent.length ? `, ${sent.length} sent an offer` : ""}. Tick "Has a UniFi network" on a customer to add them.</p>
     <details class="plsub" style="margin-top:6px"><summary>Plans and prices</summary>
       <div class="row">${s.plans.map(p=>`<label class="f"><span>${esc(p.name)}, £ a month</span><input type="number" step="0.01" data-cpp="${esc(p.id)}" value="${esc(String(p.price))}"></label>`).join("")}</div>
+      <div class="row" style="gap:16px">${s.plans.filter(p=>p.id !== "connect").map(p=>`<label class="check"><input type="checkbox" data-cpshow="${esc(p.id)}" ${p.hidden ? "" : "checked"}> Offer ${esc(p.name)}</label>`).join("")}</div>
       <div class="row"><label class="f"><span>Existing client Connect price, £</span><input type="number" step="0.01" data-cpo="price" value="${esc(String(s.offer.price || ""))}"></label><label class="f"><span>Offer ends</span><input type="date" data-cpo="until" value="${esc(s.offer.until || "")}"></label><label class="f"><span>Annual discount, %</span><input type="number" data-cpo="annualDisc" value="${esc(String(s.annualDisc))}"></label></div>
       <p class="note">Changing a price here changes new plans and the Connect one page PDF, not clients already on a plan. The three page plan guide that goes with the emails is a fixed design, so ask Claude to update it if the prices change.</p>
     </details>
@@ -4974,7 +4975,7 @@ async function cpPdf(only){
     pdf.setFontSize(13); pdf.setTextColor(20, 18, 16); pdf.text("How it works", M, y); y += 6; pdf.setFontSize(10); pdf.setTextColor(60, 56, 52);
     ["I connect your network to my monitoring so I get an alert if anything goes offline.", "Updates are tested before they reach your home and installed at a quiet time.", "If something needs a visit, I book it in at my standard rate.", "Plans run for 12 months and are paid monthly, with no upfront cost.", "To join, just reply to my email or call me on 07797 789894."].forEach(t=>{ const tl = pdf.splitTextToSize(t, R - M - 6); pdf.setFillColor(20, 18, 16); pdf.circle(M + 1.2, y - 1.1, 0.55, "F"); pdf.text(tl, M + 5, y); y += tl.length * 4.8 + 1.2; });
   } else {
-    const cn = cpPlan("connect"), rest = s.plans.filter(p=>p.id !== "connect" && !p.partner), gw = (R - M - 6) / 2;
+    const cn = cpPlan("connect"), rest = s.plans.filter(p=>p.id !== "connect" && !p.partner && !p.hidden), gw = (R - M - 6) / 2;
     if(cn){ card(cn, M, y, R - M, 48, false, 2); y += 52; }
     rest.forEach((p, i)=>{ const x = M + (i % 2) * (gw + 6); card(p, x, y, gw, 72, p.id === "concierge", 1); if(i % 2 === 1) y += 76; });
     if(rest.length % 2) y += 76;
@@ -4985,6 +4986,7 @@ async function cpPdf(only){
   pdf.setFontSize(7.5); pdf.setTextColor(122, 116, 108); pdf.text("halo.je Limited · St Saviour, Jersey · info@halo.je · 07797 789894 · halo.je", W/2, 290, { align: "center" });
   return pdf;
 }
+const cpWord = n => ["No", "One", "Two", "Three", "Four", "Five", "Six"][n] || String(n);
 const CP_GUIDE = "https://haloje.github.io/halo-studio/careplans/halo.je-care-plans.pdf";
 async function cpGuide(){ const r = await fetch(CP_GUIDE + "?v=" + Date.now()); if(!r.ok) throw new Error("guide"); return await r.blob(); }
 const cpB64 = b => new Promise(ok=>{ const fr = new FileReader(); fr.onload = ()=>ok(String(fr.result).split(",")[1]); fr.readAsDataURL(b); });
@@ -5070,6 +5072,8 @@ document.addEventListener("click", async e=>{
   else if(a === "invsend") cpEmailInvoices(b, true);
 });
 document.addEventListener("change", async e=>{
+  const sid = e.target.dataset && e.target.dataset.cpshow;
+  if(sid){ await cpCfg(); const p = cpPlan(sid); if(p){ p.hidden = !e.target.checked; await cpCfgSave(); toast(`${p.name} ${p.hidden ? "hidden from proposals, invoices and the plan guide" : "offered again"}.`); } return; }
   const pid = e.target.dataset && e.target.dataset.cpp, ok = e.target.dataset && e.target.dataset.cpo; if(!pid && !ok) return;
   await cpCfg();
   if(pid){ const p = cpPlan(pid); if(p) p.price = num(e.target.value); }
@@ -5091,7 +5095,7 @@ function cpUsageHtml(c){ const u = cpUsage(c); if(!u) return ""; const pc = Math
 function cuPlanCard(c){
   const s = cpS(), p = cpPlan(c.planId);
   return `<div class="jcard" id="cuPlan"><h3>Care plan <small>${p ? esc(p.name.toUpperCase()) + " · " + money(cpMonthly(c), { showPence: true }) + " A MONTH" : "NONE"}</small></h3>
-    <div class="row"><label class="f"><span>Plan</span><select class="in" data-cpk="planId"><option value="">No plan</option>${s.plans.map(x=>`<option value="${esc(x.id)}" ${c.planId === x.id ? "selected" : ""}>${esc(x.name)}, ${money(x.price, { showPence: num(x.price) % 1 !== 0 })} a month</option>`).join("")}</select></label>
+    <div class="row"><label class="f"><span>Plan</span><select class="in" data-cpk="planId"><option value="">No plan</option>${s.plans.filter(x=>!x.hidden || c.planId === x.id).map(x=>`<option value="${esc(x.id)}" ${c.planId === x.id ? "selected" : ""}>${esc(x.name)}, ${money(x.price, { showPence: num(x.price) % 1 !== 0 })} a month</option>`).join("")}</select></label>
       ${p ? `<label class="f"><span>Their price a month, £</span><input type="number" step="0.01" data-cpk="planPrice" value="${esc(String(c.planPrice ?? p.price))}"></label>` : ""}</div>
     ${p ? `<div class="row"><label class="f"><span>Billing</span><select class="in" data-cpk="planBilling"><option value="monthly" ${c.planBilling !== "annual" ? "selected" : ""}>Monthly</option><option value="annual" ${c.planBilling === "annual" ? "selected" : ""}>Annually, ${num(s.annualDisc)}% off</option></select></label><label class="f"><span>Plan started</span><input type="date" data-cpk="planStart" value="${esc(c.planStart || "")}"></label></div>
       ${cpUsageHtml(c)}
