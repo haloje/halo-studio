@@ -1792,18 +1792,6 @@ function renderDocFull(p){
 
   if(galHtml(p,"end")) pages.push(`<article class="sheet">${galHtml(p,"end")}</article>`);
 
-  // care plans
-  if(p.carePlans !== false){
-    const cs = (typeof cpS === "function" ? cpS() : CP_DEF), four = cs.plans.filter(x=>x.id !== "connect" && !x.partner && !x.hidden), cn = cs.plans.find(x=>x.id === "connect");
-    const pr = v => "£" + (num(v) % 1 ? num(v).toFixed(2) : num(v));
-    pages.push(`<article class="sheet"><div class="mono kick">After installation</div><h2>${cpWord(four.length)} ways I look after <em>your home.</em></h2>
-      <p>Every plan includes remote monitoring, backups and regular firmware and security updates. The difference is how quickly I respond, how often I visit and how much hands on time is included. Plans run for 12 months and are paid monthly.</p>
-      <div class="cpg${four.length === 3 ? " c3" : ""}">${four.map(x=>`<div class="cpc${x.best ? " best" : ""}${x.id === "concierge" ? " dark" : ""}"><div class="mono">${esc(x.name)}${x.best ? `<span class="cpb">Recommended</span>` : ""}</div><div class="cpp">${pr(x.price)}<small>per month</small></div><p>${esc(x.blurb || "")}</p><ul>${(x.points||[]).map(t=>`<li>${esc(t)}</li>`).join("")}</ul></div>`).join("")}</div>
-      ${cn ? `<div class="cpcn"><div><div class="mono">${esc(cn.name)} · ${esc(cn.tag || "")}</div><div class="cpp">${pr(cn.price)}<small>per month</small></div></div><p>Just need your Ubiquiti Wi-Fi and network looked after? Monitoring, updates, backups and remote help on weekdays.</p></div>` : ""}
-      <p class="cpnote">I can start your cover as soon as the installation is complete. Just let me know which plan suits you.</p>
-    </article>`);
-  }
-
   // next steps, terms, acceptance
   const nx = lines(p.next);
   const company = p.signedFor || p.preparedFor;
@@ -1815,6 +1803,18 @@ function renderDocFull(p){
     <div class="sig"><div>Signed for ${esc(company)}</div><div>Name</div><div>Date</div></div>
     <div class="signoff">${lines(p.signoff).map((l,i)=>i===0?`<b>${esc(l)}</b>`:esc(l)).join("<br>")}</div>
   </article>`);
+
+  // care plans, always the last page
+  if(p.carePlans !== false){
+    const cs = (typeof cpS === "function" ? cpS() : CP_DEF), four = cs.plans.filter(x=>x.id !== "connect" && !x.partner && !x.hidden), cn = cs.plans.find(x=>x.id === "connect");
+    const pr = v => "£" + (num(v) % 1 ? num(v).toFixed(2) : num(v));
+    pages.push(`<article class="sheet"><div class="mono kick">After installation</div><h2>${cpWord(four.length)} ways I look after <em>your home.</em></h2>
+      <p>Every plan includes remote monitoring, backups and regular firmware and security updates. The difference is how quickly I respond, how often I visit and how much hands on time is included. Plans run for 12 months and are paid monthly.</p>
+      <div class="cpg${four.length === 3 ? " c3" : ""}">${four.map(x=>`<div class="cpc${x.best ? " best" : ""}${x.id === "concierge" ? " dark" : ""}"><div class="mono">${esc(x.name)}${x.best ? `<span class="cpb">Recommended</span>` : ""}</div><div class="cpp">${pr(x.price)}<small>per month</small></div><p>${esc(x.blurb || "")}</p><ul>${(x.points||[]).map(t=>`<li>${esc(t)}</li>`).join("")}</ul></div>`).join("")}</div>
+      ${cn ? `<div class="cpcn"><div><div class="mono">${esc(cn.name)} · ${esc(cn.tag || "")}</div><div class="cpp">${pr(cn.price)}<small>per month</small></div></div><p>Just need your Ubiquiti Wi-Fi and network looked after? Monitoring, updates, backups and remote help on weekdays.</p></div>` : ""}
+      <p class="cpnote">I can start your cover as soon as the installation is complete. Just let me know which plan suits you.</p>
+    </article>`);
+  }
 
   const tight = p.spacing === "compact";
   return pages.map((h,i)=> i===0 ? h : (tight ? h.replace(/^<article class="sheet/, '<article class="sheet compact') : h).replace(/<\/article>$/, foot(i+1)+"</article>")).join("")
@@ -2671,6 +2671,7 @@ async function offerSave(filename, data, how){
   try{ const r = await dl.save({filename, data}); if(r.status === "saved") toast("Saved " + filename); }
   catch(e){ if(e && e.code === "declined") return; toast(e && e.code === "rate_limited" ? "A save is already waiting for you to confirm." : "That file couldn't be saved here."); }
 }
+function pdfBlank(ctx, w, h){ const d = ctx.getImageData(0, 0, w, h).data; for(let i = 0; i < d.length; i += 4 * 7){ if(d[i] < 240 || d[i+1] < 240 || d[i+2] < 240) return false; } return true; }
 async function buildPdf(){
   const host = document.createElement("div");
   host.style.cssText = "position:absolute;left:0;top:0;width:794px;pointer-events:none;z-index:-1";
@@ -2688,6 +2689,7 @@ async function buildPdf(){
     for(let y = 0; y < c.height - 4; y += pxPerPage){
       const part = document.createElement("canvas"); part.width = c.width; part.height = Math.min(pxPerPage, c.height - y);
       const ctx = part.getContext("2d"); ctx.fillStyle = "#fff"; ctx.fillRect(0,0,part.width,part.height); ctx.drawImage(c, 0, -y);
+      if(y > 0 && pdfBlank(ctx, part.width, part.height)) continue; /* overflow that holds nothing would print as an empty page */
       if(!first) pdf.addPage(); first = false;
       pdf.addImage(part.toDataURL("image/jpeg", 0.92), "JPEG", 0, 0, 210, part.height * 210 / c.width);
       if(ar && ar.y >= y && ar.y < y + part.height){ const k = 210 / c.width; pdf.link(ar.x*k, (ar.y-y)*k, ar.w*k, ar.h*k, { url: ar.url }); }
