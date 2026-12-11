@@ -1500,6 +1500,8 @@ function depLines(p){
   if(mode === "final"){ const paid = invPaid(p), bal = Math.round((t.grand - paid) * 100) / 100; return bal > 0 ? [{ desc: `Final balance for ${doc} ${ref}${p.titleA ? " – " + p.titleA : ""} (total ${money(t.grand, {showPence:true})}${paid ? ` less ${money(paid, {showPence:true})} already invoiced` : ""})`, qty: 1, unit: bal }] : []; }
   const pct = num(p.depPct) || 100, out = [], rest = t.pre - t.discEq - t.discLine - t.discLab, ka = rest > 0 ? 1 - t.discAll / rest : 1, ke = t.equipD > 0 ? 1 - t.discEq / t.equipD : 1;
   p.systems.forEach(s=>s.items.forEach(it=>{ if(it.dep && (it.item || num(it.price))){ const dk = (lineDisc(it) !== null ? 1 - lineDisc(it)/100 : it.noDisc ? 1 : ke) * ka; out.push({ desc: [it.item, it.model].filter(Boolean).join(" – ") + (pct < 100 ? ` (${pct}% deposit)` : "") + (dk < 1 ? ", discount applied" : ""), qty: num(it.qty) || 1, unit: Math.round(sellUnit(p, it) * dk * pct) / 100 }); } }));
+  /* delivery shown as its own line on the proposal can be invoiced up front with the hardware */
+  if(p.depShip && p.shipMode === "line" && shipCharge(p) > 0) out.push({ desc: (p.shipLabel || "Delivery to Jersey") + (pct < 100 ? ` (${pct}% deposit)` : "") + (ka < 1 ? ", discount applied" : ""), qty: 1, unit: Math.round(shipCharge(p) * ka * pct) / 100 });
   return out;
 }
 const depTotal = p => depLines(p).reduce((a,l)=>a + l.qty*l.unit, 0);
@@ -1514,7 +1516,7 @@ function depSectionHtml(p, openAttr){
     ${(p.invMode||"hardware") === "final" ? `<p class="note">Total ${money(totals(p).grand, {showPence:true})}, less ${money(invPaid(p), {showPence:true})} already invoiced from this proposal, leaves <b>${money(Math.max(0, totals(p).grand - invPaid(p)), {showPence:true})}</b>.</p>` : ""}
     ${(p.invMode||"hardware") !== "hardware" ? "" : `<p class="note">Tick the hardware to invoice up front, at your chosen percentage.</p>`}
     ${(p.invMode||"hardware") !== "hardware" ? "" : anyItem ? `<div class="adds"><button class="btn small" data-act="depAll">Tick everything</button><button class="btn small ghost" data-act="depNone">Clear</button></div>
-    <div class="deplist">${p.systems.map((s,i)=>{ const rows = s.items.map((it,j)=> (it.item || num(it.price)) ? `<label><input type="checkbox" data-k="systems.${i}.items.${j}.dep" ${it.dep?"checked":""}><span>${esc(it.qty)} × ${esc(it.item || it.model)}</span><b>${money(num(it.qty)*sellUnit(p, it), {showPence:true})}</b></label>` : "").join(""); return rows ? `<div class="dsys">${esc(s.name || "System")}</div>${rows}` : ""; }).join("")}</div>` : `<p class="note">Add some lines to the systems first.</p>`}
+    <div class="deplist">${p.systems.map((s,i)=>{ const rows = s.items.map((it,j)=> (it.item || num(it.price)) ? `<label><input type="checkbox" data-k="systems.${i}.items.${j}.dep" ${it.dep?"checked":""}><span>${esc(it.qty)} × ${esc(it.item || it.model)}</span><b>${money(num(it.qty)*sellUnit(p, it), {showPence:true})}</b></label>` : "").join(""); return rows ? `<div class="dsys">${esc(s.name || "System")}</div>${rows}` : ""; }).join("")}${p.shipMode === "line" && shipCharge(p) > 0 ? `<div class="dsys">Delivery</div><label><input type="checkbox" data-k="depShip" ${p.depShip?"checked":""}><span>${esc(p.shipLabel || "Delivery to Jersey")}</span><b>${money(shipCharge(p), {showPence:true})}</b></label>` : ""}</div>` : `<p class="note">Add some lines to the systems first.</p>`}
     <div class="row3">${(p.invMode||"hardware") === "final" ? "<div></div>" : field("depPct", (p.invMode||"hardware") === "stage" ? "Stage %" : "Deposit %","number",'step="5" min="1" max="100"')}<div></div>${field("depDue","Due date","date")}</div>
     
     <div class="sys-total"><span>Invoice total</span><b id="depTotal">${money(depTotal(p), {showPence:true})}</b></div>
@@ -2186,8 +2188,8 @@ $("#editor").addEventListener("click", e=>{
     case "stdStages": current.scopeStages = STD_STAGES; break;
     case "addContr": current.contractors.push(newContractor()); break;
     case "rmContr": current.contractors.splice(j,1); break;
-    case "depAll": S.forEach(s=>s.items.forEach(it=>{ if(it.item || num(it.price)) it.dep = true; })); break;
-    case "depNone": S.forEach(s=>s.items.forEach(it=>{ it.dep = false; })); break;
+    case "depAll": S.forEach(s=>s.items.forEach(it=>{ if(it.item || num(it.price)) it.dep = true; })); if(current.shipMode === "line" && shipCharge(current) > 0) current.depShip = true; break;
+    case "depNone": S.forEach(s=>s.items.forEach(it=>{ it.dep = false; })); current.depShip = false; break;
     case "depCsv": depCsv(); return;
     case "depXero": case "depInv": depInvoice(b); return;
     case "mkJob": qMakeJob(); return;
