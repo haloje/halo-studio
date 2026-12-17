@@ -4404,7 +4404,7 @@ function jxUninv(j){
 }
 function jxCardsHtml(j){
   const mt = j.materials.reduce((a,x)=>a + num(x.qty) * num(x.price), 0), u = jxUninv(j);
-  const incT = j.invTime !== false, incM = j.invMat !== false, invTotal = (incT ? u.tv : 0) + (incM ? u.mv : 0);
+  const incT = j.invTime !== false, incM = j.invMat !== false, invTotal = Math.round(jxLines(j).reduce((a,l)=>a + l.qty * l.unit, 0) * 100) / 100, hasWe = incT && jxStyle(j) !== "fixed" && u.t.some(t=>jxWeekend(t.date));
   const sheetsLog = j.sheets.slice().reverse();
   return `
   <div class="jcard"><h3>Materials <small>${j.materials.length} · ${money(mt, {showPence:true})}</small></h3>
@@ -4423,6 +4423,7 @@ function jxCardsHtml(j){
     <div class="invsum">
       <label class="check"><input type="checkbox" data-jxk="invTime" ${incT ? "checked" : ""}> Time not yet invoiced: ${u.th.toFixed(2)} hrs at £<input type="number" data-jxk="rate" value="${esc(jxRate(j))}" step="1" min="0" style="width:64px;padding:2px 6px;display:inline-block"> <b style="margin-left:auto">${money(u.tv, {showPence:true})}</b></label>
       ${incT ? `<label class="check"><input type="checkbox" data-jxk="invNotes" ${j.invNotes !== false ? "checked" : ""}> Show the work done notes for each day on the invoice</label>` : ""}
+      ${hasWe ? `<label class="check"><input type="checkbox" data-jxk="invWeekend" ${j.invWeekend !== false ? "checked" : ""}> Charge weekend days at time and a half, ${WEEKEND.min} hour minimum</label>` : ""}
       <div class="adds" style="margin:0 0 4px 26px;gap:6px"><button class="btn small ${jxRate(j) === defRate ? "primary" : "ghost"}" data-jx="rateStd">Standard £${esc(defRate)}</button><button class="btn small ${jxRate(j) === specRate ? "primary" : "ghost"}" data-jx="rateSpec">Specialist £${esc(specRate)}</button><small class="note">One hour minimum a day, then rounded up to the next half hour.</small></div>
       <label class="f" style="margin:0 0 4px 26px"><span>Labour shows as</span><select class="in" data-jxk="invStyle" style="width:auto"><option value="" ${!j.invStyle ? "selected" : ""}>Automatic: ${j.proposalId ? "one installation line (quoted job)" : "hours and rate"}</option><option value="hours" ${j.invStyle === "hours" ? "selected" : ""}>Hours and rate, per day</option><option value="fixed" ${j.invStyle === "fixed" ? "selected" : ""}>One installation line</option></select></label>
       <label class="check"><input type="checkbox" data-jxk="invMat" ${incM ? "checked" : ""}> Materials not yet invoiced: ${u.m.length} line${u.m.length===1?"":"s"} <b style="margin-left:auto">${money(u.mv, {showPence:true})}</b></label>
@@ -4467,7 +4468,7 @@ $("#jbScroll").addEventListener("input", e=>{
   if(mid){ const x = jbCur.materials.find(m=>m.id === mid); if(!x) return; const k = e.target.dataset.jmK; x[k] = k === "item" ? e.target.value : (e.target.value === "" ? "" : num(e.target.value));
     const el = $("#ml_" + mid); if(el) el.textContent = money(num(x.qty)*num(x.price), {showPence:true}); jbSchedule(); return; }
   const k = e.target.dataset.jxk;
-  if(k){ jbCur[k] = e.target.type === "checkbox" ? e.target.checked : e.target.value; jbSchedule(); if(["invTime","invMat","invNotes","invStyle","recurEvery"].includes(k) || (k === "rate" && e.type === "change")) jbRender(); return; }
+  if(k){ jbCur[k] = e.target.type === "checkbox" ? e.target.checked : e.target.value; jbSchedule(); if(["invTime","invMat","invNotes","invWeekend","invStyle","recurEvery"].includes(k) || (k === "rate" && e.type === "change")) jbRender(); return; }
   if(e.target.dataset.jxlib){ jxLibResults(); }
 });
 $("#jbScroll").addEventListener("change", e=>{ if(jbCur && e.target.dataset.jxk === "rate") jbRender(); });
@@ -4556,7 +4557,7 @@ function jxLines(j){
       const p = j.proposalId && typeof list !== "undefined" && list.find(x=>x.id === j.proposalId), val = Math.round(u.th * rate * 100) / 100;
       if(val > 0) out.push({ desc: "Installation, programming and commissioning" + (p && p.ref ? ` as quoted (${[p.ref, p.rev].filter(Boolean).join(" ")})` : ""), qty: 1, unit: val, kind: "time" });
       if(val > 0 && j.invNotes !== false){ const done = days.filter(d=>said(d)); if(done.length){ out.push({ desc: "Work carried out", qty: 0, unit: 0, kind: "desc" }); done.forEach(d=>out.push({ desc: `${when(d)}. ${said(d)}`, qty: 0, unit: 0, kind: "desc" })); } }
-    } else days.forEach(d=>{ const h = byDay.get(d), n = j.invNotes !== false ? said(d) : "", we = jxWeekend(d), q = we && jxQ(h) > 0 ? Math.max(WEEKEND.min, jxQ(h)) : jxQ(h);
+    } else days.forEach(d=>{ const h = byDay.get(d), n = j.invNotes !== false ? said(d) : "", we = j.invWeekend !== false && jxWeekend(d), q = we && jxQ(h) > 0 ? Math.max(WEEKEND.min, jxQ(h)) : jxQ(h);
       if(q > 0) out.push({ desc: `${when(d)}.${n ? " " + n : ""}${we ? ` Weekend rate, time and a half${q > jxQ(h) ? `, ${WEEKEND.min} hour minimum` : ""}.` : ""}`, qty: q, unit: we ? Math.round(rate * WEEKEND.mult * 100) / 100 : rate, kind: "time" }); }); }
   if(j.invMat !== false) u.m.forEach(x=>out.push({ desc: [x.item, x.model].filter(Boolean).join(" – "), qty: num(x.qty) || 1, unit: Math.round(num(x.price) * 100) / 100, kind: "mat" }));
   return out.some(l=>l.kind !== "desc") ? out : [];
